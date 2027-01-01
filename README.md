@@ -13,8 +13,6 @@ against a baseline RAG system.
 
 ## Learning Objectives
 
-By the end of this repository, you should be able to:
-
 - Build a hybrid RAG + LoRA system with a real, locally trained adapter.
 - Benchmark the hybrid system against a baseline RAG pipeline on the same
   held-out cases.
@@ -87,7 +85,7 @@ When creating the repository:
 
 ---
 
-### 2. Add Collaborators (Pairs/Groups Only)
+### 2. Add Collaborators
 
 If working with teammates:
 
@@ -200,11 +198,29 @@ Tuning set (15 cases per half, registered 8-epoch adapter, Groq gate, threshold 
 Gate comparison (correct decisions out of 15): on the calibration half, dense threshold only
 11, local QA gate 11, Groq gate 15. On the probe half, run once: 10, 12 and 15.
 
-PENDING: final-test table (14 cases, plus the run without `eval-annual-refund`).
+Final test (14 cases, run once on 2027-01-01 after the `final-freeze` tag on commit `edbcaf4`; raw results in `reports/eval_final.json`):
+
+| Measure                      | All 14: baseline | All 14: hybrid | Without eval-annual-refund (13): baseline | 13: hybrid |
+| ---------------------------- | ---------------- | -------------- | ----------------------------------------- | ---------- |
+| Decision accuracy            | 0.93             | 0.93           | 0.92                                      | 0.92       |
+| Unsupported answered         | 0/4              | 0/4            | 0/4                                       | 0/4        |
+| Required-term coverage       | 0.00             | 0.40           | 0.00                                      | 0.44       |
+| Citation faithfulness        | 0/10             | 5/10           | 0/9                                       | 5/9        |
+| Usable answers               | 0/10             | 4/10           | 0/9                                       | 4/9        |
+| Style, answered replies only | 0/0              | 0/5            | 0/0                                       | 0/5        |
+| Replies repeating a tag      | 0                | 3              | 0                                         | 3          |
+
+The one decision error is `eval-passport`, a supported question that the Groq gate refused. Both systems made it.
 
 ## Conclusion
 
-What the tuning runs already show: the adapter mostly teaches the citation format. Replies
+Decision by the rule written before the final run: **keep** the adapter as a candidate, and do not deploy this version. The hybrid is no worse on decision accuracy and citation faithfulness, and it covers every required term in 4 of 14 cases against none for the baseline (the rule asks for at least 2). The same holds without `eval-annual-refund`.
+
+The gain is mostly the citation format. The baseline cites nothing, so the citation check withheld all 9 of its attempted replies. Of the 5 answered hybrid replies, 1 is clean and correct, 2 have a correct first sentence followed by tag loops or copied style text, 1 cites the right policy without stating the verdict, and 1 is only repeated tags. None meets the style rubric. Four more hybrid replies were withheld because they cite the style guide or invent tags. The answer-or-abstain decision comes from the threshold and the Groq gate, and is identical for both systems.
+
+Next experiments, in priority order: stop tag loops at decoding time, present the style guide without a source-like label, retrain with more varied examples, and reduce weak-neighbour contamination. The full analysis and all six experiments are in `reports/evaluation_report.md`.
+
+What the tuning runs showed earlier: the adapter mostly teaches the citation format. Replies
 are often cut at the 80-token cap or copy retrieved context after a correct first sentence.
 A longer-trained variant (24 epochs) was tried once and rejected by its pre-written rule.
 The Groq gate, not the adapter, does most of the abstention work.
@@ -217,9 +233,7 @@ The Groq gate, not the adapter, does most of the abstention work.
 - The baseline always runs before the hybrid on each question, so latency comparisons favor the second system slightly.
 - Details, per-case tables and failure analysis: [`reports/evaluation_report.md`](reports/evaluation_report.md).
 
-## Required Deliverables
-
-Your repository must include:
+## Deliverables
 
 - reproducible policy ingestion, chunking, embedding, indexing, and retrieval,
 - a real local LoRA training command and saved adapter configuration,
@@ -230,7 +244,7 @@ Your repository must include:
 - `reports/evaluation_report.md` with a per-case comparison, failure analysis,
   threshold decision, and prioritized next experiments,
 - tests covering data contracts, retrieval metadata, unsupported questions,
-  citations, and report generation,
+  citations, and the evaluation summaries and result files that the report is built from,
 - a concise README explaining architecture, commands, and conclusions.
 
 ## References & Further Reading
