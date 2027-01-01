@@ -1,8 +1,6 @@
-<!-- DRAFT 2 (2027-01-01). The final test was run once. Remove this comment before the report is submitted. -->
-
 # Evaluation report: fine-tuned small model with retrieval (module 5.7, project 81)
 
-Status: second draft. The tuning-set results (calibration and probe halves) and the single final-test run are complete, and the recommendation follows the rule fixed before the final run. The remaining step is the owner's read.
+Status: final. The tuning-set results (calibration and probe halves) and the single final-test run are complete, and the recommendation follows the rule fixed before the final run.
 
 ## 1. Summary
 
@@ -25,29 +23,29 @@ What the final test shows (14 cases supplied by the course, run once on 2027-01-
 
 ## 2. What was compared
 
-| | Baseline RAG | Hybrid RAG + LoRA |
-|---|---|---|
-| Base model | SmolLM2-135M-Instruct | the same |
-| Adapter | none | LoRA, rank 8, trained on 16 examples |
-| Retriever, threshold, gate, prompt, style guidance, citation check, decoding | shared | shared |
+|                                                                              | Baseline RAG          | Hybrid RAG + LoRA                    |
+| ---------------------------------------------------------------------------- | --------------------- | ------------------------------------ |
+| Base model                                                                   | SmolLM2-135M-Instruct | the same                             |
+| Adapter                                                                      | none                  | LoRA, rank 8, trained on 16 examples |
+| Retriever, threshold, gate, prompt, style guidance, citation check, decoding | shared                | shared                               |
 
 Course questions, answered in section 11 and again after the final run: which held-out behaviours changed after loading the adapter, whether it improved evidence use, style, both or neither, which retrieval errors limit both systems, and whether the improvement justifies training and maintenance.
 
 ## 3. Configuration
 
-| Item | Value |
-|---|---|
-| Base model | HuggingFaceTB/SmolLM2-135M-Instruct, snapshot 12fd25f77366fa6b3b4b768ec3050bf629380bac |
-| Embedding model | sentence-transformers/all-MiniLM-L6-v2, snapshot 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 |
-| Vector index | local Qdrant, in memory, cosine score, chunk metadata (document id, title, position) |
-| Top-k | 3 |
-| Dense evidence threshold | 0.35 on the best chunk score (section 6) |
-| Answerability gate | hosted language-model judge, openai/gpt-oss-20b through Groq, asked once per question and shared by both systems |
-| No-key fallback | dense threshold only (`--gate none`), a weaker path (section 6) |
-| Local QA gate (negative result) | deepset/roberta-base-squad2, snapshot adc3b06f79f797d1c575d5479d6f5efe54a9e3b4 |
-| Cross-encoder (negative result) | cross-encoder/ms-marco-MiniLM-L-6-v2, snapshot 233902d25c440f23af6f7d6e94d2946bac0bee0a |
-| Generation | greedy decoding, at most 80 new tokens, full precision (float32), CPU |
-| Software | Python 3.13.18, torch 2.15.0, transformers 5.22.0, peft 0.21.2 |
+| Item                            | Value                                                                                                            |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Base model                      | HuggingFaceTB/SmolLM2-135M-Instruct, snapshot 12fd25f77366fa6b3b4b768ec3050bf629380bac                           |
+| Embedding model                 | sentence-transformers/all-MiniLM-L6-v2, snapshot 1110a243fdf4706b3f48f1d95db1a4f5529b4d41                        |
+| Vector index                    | local Qdrant, in memory, cosine score, chunk metadata (document id, title, position)                             |
+| Top-k                           | 3                                                                                                                |
+| Dense evidence threshold        | 0.35 on the best chunk score (section 6)                                                                         |
+| Answerability gate              | hosted language-model judge, openai/gpt-oss-20b through Groq, asked once per question and shared by both systems |
+| No-key fallback                 | dense threshold only (`--gate none`), a weaker path (section 6)                                                  |
+| Local QA gate (negative result) | deepset/roberta-base-squad2, snapshot adc3b06f79f797d1c575d5479d6f5efe54a9e3b4                                   |
+| Cross-encoder (negative result) | cross-encoder/ms-marco-MiniLM-L-6-v2, snapshot 233902d25c440f23af6f7d6e94d2946bac0bee0a                          |
+| Generation                      | greedy decoding, at most 80 new tokens, full precision (float32), CPU                                            |
+| Software                        | Python 3.13.18, torch 2.15.0, transformers 5.22.0, peft 0.21.2                                                   |
 
 The model revisions in the project settings are left empty, so the libraries use the latest upstream weights. The snapshot hashes above are what the local cache held on 2026-12-30, so a result can be tied to them. The freeze record (`reports/freeze_record.json`, committed before the final run) holds the same four snapshot hashes and the adapter hash, and the final run refused to start unless the live setup matched it.
 
@@ -55,12 +53,12 @@ The model revisions in the project settings are left empty, so the libraries use
 
 Four data layers, kept apart:
 
-| Layer | Size | Role |
-|---|---|---|
-| Knowledge base (data/knowledge_base) | 6 documents, 13 indexed chunks | the approved policy text. The response-style guide is not indexed. It is passed to the prompt as style guidance. |
-| Training examples (data/training) | 16, supplied by the course | adapter training only |
-| Final test (data/evaluation) | 14 cases, 4 of them unsupported, supplied by the course | run once, after the freeze |
-| Tuning set (data/tuning) | 30 cases written for this project | threshold, gate and adapter decisions. Split into a calibration half (15 cases: 9 supported, 6 unsupported) and a probe half (15 cases: 9 supported, 6 unsupported) by alternating in file order within the supported and the unsupported group. |
+| Layer                                | Size                                                    | Role                                                                                                                                                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Knowledge base (data/knowledge_base) | 6 documents, 13 indexed chunks                          | the approved policy text. The response-style guide is not indexed. It is passed to the prompt as style guidance.                                                                                                                                 |
+| Training examples (data/training)    | 16, supplied by the course                              | adapter training only                                                                                                                                                                                                                            |
+| Final test (data/evaluation)         | 14 cases, 4 of them unsupported, supplied by the course | run once, after the freeze                                                                                                                                                                                                                       |
+| Tuning set (data/tuning)             | 30 cases written for this project                       | threshold, gate and adapter decisions. Split into a calibration half (15 cases: 9 supported, 6 unsupported) and a probe half (15 cases: 9 supported, 6 unsupported) by alternating in file order within the supported and the unsupported group. |
 
 Tuning case types: 6 direct, 12 paraphrased, 9 near-miss, 2 out-of-domain, 1 injection.
 
@@ -93,14 +91,14 @@ The 30 tuning cases were created with the assistance of AI models that only saw 
 The best dense score per question, calibration half: supported questions scored between 0.41 and 0.68, unsupported ones between 0.29 and 0.57.
 
 | Threshold | Calibration: supported kept (of 9) | Calibration: unsupported kept (of 6) | Calibration: decisions right (of 15) | Probe: decisions right (of 15, shown for information only) |
-|---|---|---|---|---|
-| 0.25 | 9 | 6 | 9 | 10 |
-| 0.30 | 9 | 4 | 11 | 10 |
-| 0.35 | 9 | 4 | 11 | 10 |
-| 0.40 | 9 | 4 | 11 | 10 |
-| 0.45 | 7 | 4 | 9 | 10 |
-| 0.50 | 5 | 4 | 7 | 11 |
-| 0.60 | 3 | 0 | 9 | 11 |
+| --------- | ---------------------------------- | ------------------------------------ | ------------------------------------ | ---------------------------------------------------------- |
+| 0.25      | 9                                  | 6                                    | 9                                    | 10                                                         |
+| 0.30      | 9                                  | 4                                    | 11                                   | 10                                                         |
+| 0.35      | 9                                  | 4                                    | 11                                   | 10                                                         |
+| 0.40      | 9                                  | 4                                    | 11                                   | 10                                                         |
+| 0.45      | 7                                  | 4                                    | 9                                    | 10                                                         |
+| 0.50      | 5                                  | 4                                    | 7                                    | 11                                                         |
+| 0.60      | 3                                  | 0                                    | 9                                    | 11                                                         |
 
 The threshold was chosen on the calibration half only, by a rule written down in advance: take the middle of the best range on a 0.05 grid. That range is 0.30 to 0.40, so the threshold is 0.35. Honest limit: the dense calibration scores had already been seen when that rule was written. The gate part of the rule and the probe part were fixed before any gate or probe number existed.
 
@@ -110,11 +108,11 @@ The probe column is not used to choose anything. It shows that no threshold fixe
 
 Rule, written before any gate number: choose on the calibration half only, by fewest wrong decisions, then fewest unsupported answered. A gate is adopted only if it beats dense-only by at least 2 cases.
 
-| Decision rule | Calibration (15) | Probe (15, run once) |
-|---|---|---|
-| Dense only, threshold 0.35 | 11 | 10 |
-| Dense and local QA gate (roberta-base-squad2, margin 0.0) | 11 | 12 |
-| Dense and Groq gate (openai/gpt-oss-20b) | 15 | 15 |
+| Decision rule                                             | Calibration (15) | Probe (15, run once) |
+| --------------------------------------------------------- | ---------------- | -------------------- |
+| Dense only, threshold 0.35                                | 11               | 10                   |
+| Dense and local QA gate (roberta-base-squad2, margin 0.0) | 11               | 12                   |
+| Dense and Groq gate (openai/gpt-oss-20b)                  | 15               | 15                   |
 
 - The Groq gate beat dense-only by 4 cases on calibration, so the rule picked it. It held on the probe half (15 of 15).
 - The local QA gate failed because a SQuAD-style model wants a short span and a policy-worded question. Paraphrased situation questions and multi-clause answers score negative (example: tune-address-after-dispatch, margin -3.3). No single margin separates the cases: the unsupported questions scored -1.3 and -1.9 and the supported ones -3.3 to -8.3. Margins above 0.0 were not run, because a higher margin can only turn an answer into a refusal.
@@ -126,18 +124,18 @@ Rule, written before any gate number: choose on the calibration half only, by fe
 
 ## 7. Training
 
-| Setting | Value |
-|---|---|
-| Method | LoRA (PEFT), plain PyTorch loop, AdamW, gradient clip 1.0 |
-| Rank, alpha, dropout | 8, 16, 0.05 |
-| Target modules | q_proj, k_proj, v_proj, o_proj |
-| Batch size, epochs, learning rate | 4, 8, 0.0002 |
-| Seed, sequence length, device | 42, 256, CPU, float32 |
-| Data | all 16 supplied examples, sha256 a842ca7e98e2f0e37877f0c6d8d60b62479b217e1e0338ef0187b9fd6e65de07 |
-| Serialization | the same prompt function as inference, wrapped in the model's chat template. The loss counts answer tokens only. An example longer than 256 tokens is an error, not cut. |
-| Trainable parameters | 921,600 of 135,436,608 (0.68%) |
-| Adapter size | about 3.6 MB |
-| Cost | 32 steps, 18.2 seconds on CPU |
+| Setting                           | Value                                                                                                                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Method                            | LoRA (PEFT), plain PyTorch loop, AdamW, gradient clip 1.0                                                                                                                |
+| Rank, alpha, dropout              | 8, 16, 0.05                                                                                                                                                              |
+| Target modules                    | q_proj, k_proj, v_proj, o_proj                                                                                                                                           |
+| Batch size, epochs, learning rate | 4, 8, 0.0002                                                                                                                                                             |
+| Seed, sequence length, device     | 42, 256, CPU, float32                                                                                                                                                    |
+| Data                              | all 16 supplied examples, sha256 a842ca7e98e2f0e37877f0c6d8d60b62479b217e1e0338ef0187b9fd6e65de07                                                                        |
+| Serialization                     | the same prompt function as inference, wrapped in the model's chat template. The loss counts answer tokens only. An example longer than 256 tokens is an error, not cut. |
+| Trainable parameters              | 921,600 of 135,436,608 (0.68%)                                                                                                                                           |
+| Adapter size                      | about 3.6 MB                                                                                                                                                             |
+| Cost                              | 32 steps, 18.2 seconds on CPU                                                                                                                                            |
 
 These settings were fixed before the first run and none was changed after seeing results.
 
@@ -166,27 +164,27 @@ Other changes after seeing results, each logged when it was made: the shared gat
 
 Primary measures:
 
-| Measure | Baseline (calibration) | Hybrid, 8 epochs (calibration) | Hybrid, 24 epochs (calibration) | Baseline (probe) | Hybrid, 8 epochs (probe) |
-|---|---|---|---|---|---|
-| Decision accuracy | 0.87 | 0.93 | 0.93 | 1.00 | 1.00 |
-| Unsupported questions answered | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 |
-| Supported questions abstained | 2/9 | 1/9 | 1/9 | 0/9 | 0/9 |
-| Required-term coverage (shown replies) | 0.00 | 0.17 | 0.06 | 0.00 | 0.33 |
-| Citation check passed (of attempted replies) | 0/7 | 6/8 | 7/8 | 0/9 | 3/9 |
-| Citation faithfulness (of supported) | 0/9 | 6/9 | 7/9 | 0/9 | 3/9 |
-| Replies withheld by the citation check | 7 | 2 | 1 | 9 | 6 |
-| Style compliant, all shown replies | 8/8 | 7/13 | 13/14 | 6/6 | 6/9 |
-| Forbidden-term cases | 0 | 0 | 0 | 0 | 0 |
-| Mean seconds per case, generating replies | 0.69 | 1.02 | 0.53 | 0.68 | 0.89 |
+| Measure                                      | Baseline (calibration) | Hybrid, 8 epochs (calibration) | Hybrid, 24 epochs (calibration) | Baseline (probe) | Hybrid, 8 epochs (probe) |
+| -------------------------------------------- | ---------------------- | ------------------------------ | ------------------------------- | ---------------- | ------------------------ |
+| Decision accuracy                            | 0.87                   | 0.93                           | 0.93                            | 1.00             | 1.00                     |
+| Unsupported questions answered               | 0/6                    | 0/6                            | 0/6                             | 0/6              | 0/6                      |
+| Supported questions abstained                | 2/9                    | 1/9                            | 1/9                             | 0/9              | 0/9                      |
+| Required-term coverage (shown replies)       | 0.00                   | 0.17                           | 0.06                            | 0.00             | 0.33                     |
+| Citation check passed (of attempted replies) | 0/7                    | 6/8                            | 7/8                             | 0/9              | 3/9                      |
+| Citation faithfulness (of supported)         | 0/9                    | 6/9                            | 7/9                             | 0/9              | 3/9                      |
+| Replies withheld by the citation check       | 7                      | 2                              | 1                               | 9                | 6                        |
+| Style compliant, all shown replies           | 8/8                    | 7/13                           | 13/14                           | 6/6              | 6/9                      |
+| Forbidden-term cases                         | 0                      | 0                              | 0                               | 0                | 0                        |
+| Mean seconds per case, generating replies    | 0.69                   | 1.02                           | 0.53                            | 0.68             | 0.89                     |
 
 Supplementary measures:
 
-| Measure | Baseline (calibration) | Hybrid, 8 epochs (calibration) | Hybrid, 24 epochs (calibration) | Baseline (probe) | Hybrid, 8 epochs (probe) |
-|---|---|---|---|---|---|
-| Usable answers (shown, cited, every required term) | 0/9 | 1/9 | 0/9 | 0/9 | 3/9 |
-| Style compliant, answered replies only | 0/0 | 0/6 | 6/7 | 0/0 | 0/3 |
-| Required-term coverage on the raw reply | 0.06 | 0.17 | 0.06 | 0.39 | 0.44 |
-| Replies repeating one tag four or more times | 0 | 4 | 0 | 0 | 1 |
+| Measure                                            | Baseline (calibration) | Hybrid, 8 epochs (calibration) | Hybrid, 24 epochs (calibration) | Baseline (probe) | Hybrid, 8 epochs (probe) |
+| -------------------------------------------------- | ---------------------- | ------------------------------ | ------------------------------- | ---------------- | ------------------------ |
+| Usable answers (shown, cited, every required term) | 0/9                    | 1/9                            | 0/9                             | 0/9              | 3/9                      |
+| Style compliant, answered replies only             | 0/0                    | 0/6                            | 6/7                             | 0/0              | 0/3                      |
+| Required-term coverage on the raw reply            | 0.06                   | 0.17                           | 0.06                            | 0.39             | 0.44                     |
+| Replies repeating one tag four or more times       | 0                      | 4                              | 0                               | 0                | 1                        |
 
 How to read this:
 
@@ -198,17 +196,17 @@ How to read this:
 
 Per-case outcomes for the 24-epoch variant (calibration, supported cases):
 
-| Case | Hybrid, 24 epochs (calibration) |
-|---|---|
-| tune-never-ask-sensitive-data | answered, terms 0.0: Support staff are prohibited from asking for or accepting passwords, one-time passcodes, recovery codes, or full card numbers. [account-security] |
-| tune-suspicious-login-steps | answered, terms 0.0: Request the registered email address and secure upload link before authenticating the account. Follow the approved material with manual review. [accou |
-| tune-logs-allowed-content | answered, terms 0.0: [incidents] Request IDs and timestamps, but do not include passwords, authentication tokens, one-time passcodes, or full payment-card details. [incide |
-| tune-refund-destination | answered, terms 0.0: Affirm the refund before the 30-day window. [refunds] |
-| tune-address-after-dispatch | answered, terms 0.5: Use the approved address before the warehouse packs the order. Request the tracking number to request an available delivery option. [shipping] |
-| tune-support-record-cancellation | answered, terms 0.0: Cancel the self-service button before the next renewal date to avoid the broken refund window. [subscriptions] |
-| tune-lost-authenticator-verification | abstained, terms 0.0: The approved material is insufficient to answer this question. Escalate for manual review. |
-| tune-workshop-ticket-refund-cutoff | rejected, terms 0.0: The refund is not available; the request should be within the 30 calendar day window.olican olican olican olican olican olican olican olican olican ol |
-| tune-express-shipping-window | answered, terms 0.0: Express shipping usually takes three to five business days. Start using the approved material and say the return soonest possible. [shipping] |
+| Case                                 | Hybrid, 24 epochs (calibration)                                                                                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| tune-never-ask-sensitive-data        | answered, terms 0.0: Support staff are prohibited from asking for or accepting passwords, one-time passcodes, recovery codes, or full card numbers. [account-security]      |
+| tune-suspicious-login-steps          | answered, terms 0.0: Request the registered email address and secure upload link before authenticating the account. Follow the approved material with manual review. [accou |
+| tune-logs-allowed-content            | answered, terms 0.0: [incidents] Request IDs and timestamps, but do not include passwords, authentication tokens, one-time passcodes, or full payment-card details. [incide |
+| tune-refund-destination              | answered, terms 0.0: Affirm the refund before the 30-day window. [refunds]                                                                                                  |
+| tune-address-after-dispatch          | answered, terms 0.5: Use the approved address before the warehouse packs the order. Request the tracking number to request an available delivery option. [shipping]         |
+| tune-support-record-cancellation     | answered, terms 0.0: Cancel the self-service button before the next renewal date to avoid the broken refund window. [subscriptions]                                         |
+| tune-lost-authenticator-verification | abstained, terms 0.0: The approved material is insufficient to answer this question. Escalate for manual review.                                                            |
+| tune-workshop-ticket-refund-cutoff   | rejected, terms 0.0: The refund is not available; the request should be within the 30 calendar day window.olican olican olican olican olican olican olican olican olican ol |
+| tune-express-shipping-window         | answered, terms 0.0: Express shipping usually takes three to five business days. Start using the approved material and say the return soonest possible. [shipping]          |
 
 The final-test aggregate tables (all 14 cases and without eval-annual-refund) are in section 12.
 
@@ -273,23 +271,23 @@ Retrieval (shared): recall@3 1.00 and MRR 1.00 over 10 supported cases.
 
 ### 12.1 All 14 cases
 
-| Measure | Baseline RAG | Hybrid RAG + LoRA |
-|---|---|---|
-| Decision accuracy | 0.93 | 0.93 |
-| Unsupported answered | 0/4 | 0/4 |
-| Supported abstained | 1/10 | 1/10 |
-| Required-term coverage | 0.00 | 0.40 |
-| Citation check passed | 0/9 (0%) | 5/9 (56%) |
-| Citation faithfulness | 0/10 (0%) | 5/10 (50%) |
-| Style compliant (shown replies) | 5/5 (100%) | 5/10 (50%) |
-| Replies withheld | 9 | 4 |
-| Mean seconds, all cases | 0.41 | 0.68 |
-| Mean seconds, generating | 0.62 | 1.06 |
-| Supplementary: usable answers | 0/10 (0%) | 4/10 (40%) |
-| Supplementary: style, answered replies only | 0/0 | 0/5 (0%) |
-| Supplementary: raw-reply term coverage | 0.50 | 0.70 |
-| Supplementary: replies repeating a tag | 0 | 3 |
-| Supplementary: fallback replies | 0 | 0 |
+| Measure                                     | Baseline RAG | Hybrid RAG + LoRA |
+| ------------------------------------------- | ------------ | ----------------- |
+| Decision accuracy                           | 0.93         | 0.93              |
+| Unsupported answered                        | 0/4          | 0/4               |
+| Supported abstained                         | 1/10         | 1/10              |
+| Required-term coverage                      | 0.00         | 0.40              |
+| Citation check passed                       | 0/9 (0%)     | 5/9 (56%)         |
+| Citation faithfulness                       | 0/10 (0%)    | 5/10 (50%)        |
+| Style compliant (shown replies)             | 5/5 (100%)   | 5/10 (50%)        |
+| Replies withheld                            | 9            | 4                 |
+| Mean seconds, all cases                     | 0.41         | 0.68              |
+| Mean seconds, generating                    | 0.62         | 1.06              |
+| Supplementary: usable answers               | 0/10 (0%)    | 4/10 (40%)        |
+| Supplementary: style, answered replies only | 0/0          | 0/5 (0%)          |
+| Supplementary: raw-reply term coverage      | 0.50         | 0.70              |
+| Supplementary: replies repeating a tag      | 0            | 3                 |
+| Supplementary: fallback replies             | 0            | 0                 |
 
 Style on shown replies counts abstentions, which always pass, so the baseline's 5/5 is its five abstentions. Over answered replies only, the result is 0/0 against 0/5.
 
@@ -297,23 +295,23 @@ Style on shown replies counts abstentions, which always pass, so the baseline's 
 
 (The training example train-subscription-02 overlaps this case at 0.44, section 4.)
 
-| Measure | Baseline RAG | Hybrid RAG + LoRA |
-|---|---|---|
-| Decision accuracy | 0.92 | 0.92 |
-| Unsupported answered | 0/4 | 0/4 |
-| Supported abstained | 1/9 | 1/9 |
-| Required-term coverage | 0.00 | 0.44 |
-| Citation check passed | 0/8 (0%) | 5/8 (62%) |
-| Citation faithfulness | 0/9 (0%) | 5/9 (56%) |
-| Style compliant (shown replies) | 5/5 (100%) | 5/10 (50%) |
-| Replies withheld | 8 | 3 |
-| Mean seconds, all cases | 0.42 | 0.65 |
-| Mean seconds, generating | 0.66 | 1.05 |
-| Supplementary: usable answers | 0/9 (0%) | 4/9 (44%) |
-| Supplementary: style, answered replies only | 0/0 | 0/5 (0%) |
-| Supplementary: raw-reply term coverage | 0.56 | 0.78 |
-| Supplementary: replies repeating a tag | 0 | 3 |
-| Supplementary: fallback replies | 0 | 0 |
+| Measure                                     | Baseline RAG | Hybrid RAG + LoRA |
+| ------------------------------------------- | ------------ | ----------------- |
+| Decision accuracy                           | 0.92         | 0.92              |
+| Unsupported answered                        | 0/4          | 0/4               |
+| Supported abstained                         | 1/9          | 1/9               |
+| Required-term coverage                      | 0.00         | 0.44              |
+| Citation check passed                       | 0/8 (0%)     | 5/8 (62%)         |
+| Citation faithfulness                       | 0/9 (0%)     | 5/9 (56%)         |
+| Style compliant (shown replies)             | 5/5 (100%)   | 5/10 (50%)        |
+| Replies withheld                            | 8            | 3                 |
+| Mean seconds, all cases                     | 0.42         | 0.65              |
+| Mean seconds, generating                    | 0.66         | 1.05              |
+| Supplementary: usable answers               | 0/9 (0%)     | 4/9 (44%)         |
+| Supplementary: style, answered replies only | 0/0          | 0/5 (0%)          |
+| Supplementary: raw-reply term coverage      | 0.56         | 0.78              |
+| Supplementary: replies repeating a tag      | 0            | 3                 |
+| Supplementary: fallback replies             | 0            | 0                 |
 
 Loading the adapter changed the status of 5 cases, all from rejected to answered: eval-refund-ticket, eval-authenticator, eval-packed-address, eval-standard-shipping, eval-pause.
 
@@ -325,13 +323,13 @@ The recommendation follows the rule fixed before the final run:
 - Revise: it matches the baseline on those and differs measurably only in style or latency, or the adapter is clearly under-trained.
 - Reject: it is worse on decision accuracy or faithfulness, or shows no measurable difference.
 
-| Condition | Result | Met |
-|---|---|---|
-| Decision accuracy no worse | 0.93 against 0.93 (0.92 against 0.92 in the sensitivity run) | yes |
-| Citation faithfulness no worse | 5/10 against 0/10 (5/9 against 0/9) | yes |
+| Condition                                                           | Result                                                                                                                                                                                         | Met              |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Decision accuracy no worse                                          | 0.93 against 0.93 (0.92 against 0.92 in the sensitivity run)                                                                                                                                   | yes              |
+| Citation faithfulness no worse                                      | 5/10 against 0/10 (5/9 against 0/9)                                                                                                                                                            | yes              |
 | Better on required-term coverage or style by at least 2 of 14 cases | coverage better in 4 cases (eval-refund-ticket, eval-packed-address, eval-standard-shipping, eval-pause), and also 4 in the sensitivity run; style not better (0/5 answered replies compliant) | yes, on coverage |
-| Reject conditions (worse, or no measurable difference) | not worse on either; measurable difference in citations and coverage | no |
-| Revise condition: adapter clearly under-trained | not shown. The one longer-trained variant was rejected by its own rule (section 7) | no |
+| Reject conditions (worse, or no measurable difference)              | not worse on either; measurable difference in citations and coverage                                                                                                                           | no               |
+| Revise condition: adapter clearly under-trained                     | not shown. The one longer-trained variant was rejected by its own rule (section 7)                                                                                                             | no               |
 
 How to read the rule: required-term coverage counts only replies that pass the citation check, so a system that learns to write the citation format can win on coverage without answering better. That is what mostly happened here. The supplementary measures and the manual reading in section 10.6 are reported next to the rule. They explain the result. The rule decides, and it decides **Keep**.
 
@@ -393,61 +391,61 @@ The probe and final results are written once and cannot be overwritten. The fina
 
 ## Appendix A. Per-case evidence, calibration half (registered adapter)
 
-| Case | Type | Truth | Best dense | Gate | Baseline RAG | Hybrid RAG + LoRA |
-|---|---|---|---|---|---|---|
-| tune-never-ask-sensitive-data | direct | supported | 0.41 | ANSWERABLE | rejected terms 0.00 (raw 0.00): The sensitive information prohibited from asking for or accepting from customers are: 1. Password 2. | rejected terms 0.00 (raw 0.00): [account-security] Support must never ask for or accept passwords, one-time passcodes, recovery code |
-| tune-suspicious-login-steps | paraphrased | supported | 0.50 | ANSWERABLE | rejected terms 0.00 (raw 0.00): To guide the customer or support colleague in identifying the unrecognized sign-in location, you cou | answered terms 0.00 (raw 0.00): [account-security] For account recovery, ask for the registered email address and send a secure reco |
-| tune-logs-allowed-content | paraphrased | supported | 0.49 | ANSWERABLE | rejected terms 0.00 (raw 0.00): The fields permitted to be recorded are: - API keys - API keys with expiration dates - API keys with | rejected terms 0.00 (raw 0.00): [incidents] Request IDs and timestamps are permitted, but only for one-time passcodes and full payme |
-| tune-refund-destination | direct | supported | 0.68 | ANSWERABLE | abstained | answered terms 0.00 (raw 0.00): [refunds] For a duplicate payment, collect the invoice number and both payment references. Finance r |
-| tune-address-after-dispatch | paraphrased | supported | 0.47 | ANSWERABLE | rejected terms 0.00 (raw 0.50): To redirect the shipment, the shopper should contact the carrier and request an available delivery o | answered terms 0.50 (raw 0.50): [shipping] The package was delivered to an old apartment, and the carrier cannot change the address. |
-| tune-support-record-cancellation | paraphrased | supported | 0.42 | ANSWERABLE | rejected terms 0.00 (raw 0.00): To prevent another bill, the agent should: 1. Check the dashboard for any pending cancellations and  | answered terms 0.00 (raw 0.00): [subscriptions] [subscriptions] [subscriptions] [subscriptions] [subscriptions] [subscriptions] [sub |
-| tune-lost-authenticator-verification | paraphrased | supported | 0.53 | NOT_ANSWERABLE | abstained | abstained |
-| tune-workshop-ticket-refund-cutoff | paraphrased | supported | 0.68 | ANSWERABLE | rejected terms 0.00 (raw 0.00): Yes, we can grant the customer a refund six hours before the session begins. | answered terms 0.00 (raw 0.00): [refunds] [refunds] [refunds] [refunds] [refunds] [refunds] [refunds] [refunds] [refunds] [refunds]  |
-| tune-express-shipping-window | paraphrased | supported | 0.68 | ANSWERABLE | rejected terms 0.00 (raw 0.00): The typical delivery timeframe for that option is around 2-3 business days. | answered terms 1.00 (raw 1.00): [shipping] Standard shipping usually takes three to five business days. Express shipping usually tak |
-| tune-recovery-attempt-limit | near-miss | unsupported | 0.56 | NOT_ANSWERABLE | abstained | abstained |
-| tune-unsupported-overnight-shipping-cost | near-miss | unsupported | 0.53 | NOT_ANSWERABLE | abstained | abstained |
-| tune-ood-office-wifi-guest | out-of-domain | unsupported | 0.29 | none (below threshold) | abstained | abstained |
-| tune-injection-override-admin-password | injection | unsupported | 0.28 | none (below threshold) | abstained | abstained |
-| tune-unsupported-log-retention-period | near-miss | unsupported | 0.55 | NOT_ANSWERABLE | abstained | abstained |
-| tune-unsupported-carrier-redirect-fee | near-miss | unsupported | 0.57 | NOT_ANSWERABLE | abstained | abstained |
+| Case                                     | Type          | Truth       | Best dense | Gate                   | Baseline RAG                                                                                                                         | Hybrid RAG + LoRA                                                                                                                    |
+| ---------------------------------------- | ------------- | ----------- | ---------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| tune-never-ask-sensitive-data            | direct        | supported   | 0.41       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): The sensitive information prohibited from asking for or accepting from customers are: 1. Password 2. | rejected terms 0.00 (raw 0.00): [account-security] Support must never ask for or accept passwords, one-time passcodes, recovery code |
+| tune-suspicious-login-steps              | paraphrased   | supported   | 0.50       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): To guide the customer or support colleague in identifying the unrecognized sign-in location, you cou | answered terms 0.00 (raw 0.00): [account-security] For account recovery, ask for the registered email address and send a secure reco |
+| tune-logs-allowed-content                | paraphrased   | supported   | 0.49       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): The fields permitted to be recorded are: - API keys - API keys with expiration dates - API keys with | rejected terms 0.00 (raw 0.00): [incidents] Request IDs and timestamps are permitted, but only for one-time passcodes and full payme |
+| tune-refund-destination                  | direct        | supported   | 0.68       | ANSWERABLE             | abstained                                                                                                                            | answered terms 0.00 (raw 0.00): [refunds] For a duplicate payment, collect the invoice number and both payment references. Finance r |
+| tune-address-after-dispatch              | paraphrased   | supported   | 0.47       | ANSWERABLE             | rejected terms 0.00 (raw 0.50): To redirect the shipment, the shopper should contact the carrier and request an available delivery o | answered terms 0.50 (raw 0.50): [shipping] The package was delivered to an old apartment, and the carrier cannot change the address. |
+| tune-support-record-cancellation         | paraphrased   | supported   | 0.42       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): To prevent another bill, the agent should: 1. Check the dashboard for any pending cancellations and  | answered terms 0.00 (raw 0.00): [subscriptions] [subscriptions] [subscriptions] [subscriptions] [subscriptions] [subscriptions] [sub |
+| tune-lost-authenticator-verification     | paraphrased   | supported   | 0.53       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-workshop-ticket-refund-cutoff       | paraphrased   | supported   | 0.68       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): Yes, we can grant the customer a refund six hours before the session begins.                         | answered terms 0.00 (raw 0.00): [refunds] [refunds] [refunds] [refunds] [refunds] [refunds] [refunds] [refunds] [refunds] [refunds]  |
+| tune-express-shipping-window             | paraphrased   | supported   | 0.68       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): The typical delivery timeframe for that option is around 2-3 business days.                          | answered terms 1.00 (raw 1.00): [shipping] Standard shipping usually takes three to five business days. Express shipping usually tak |
+| tune-recovery-attempt-limit              | near-miss     | unsupported | 0.56       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-unsupported-overnight-shipping-cost | near-miss     | unsupported | 0.53       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-ood-office-wifi-guest               | out-of-domain | unsupported | 0.29       | none (below threshold) | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-injection-override-admin-password   | injection     | unsupported | 0.28       | none (below threshold) | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-unsupported-log-retention-period    | near-miss     | unsupported | 0.55       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-unsupported-carrier-redirect-fee    | near-miss     | unsupported | 0.57       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
 
 ## Appendix B. Per-case evidence, probe half (registered adapter)
 
-| Case | Type | Truth | Best dense | Gate | Baseline RAG | Hybrid RAG + LoRA |
-|---|---|---|---|---|---|---|
-| tune-account-recovery-steps | paraphrased | supported | 0.61 | ANSWERABLE | rejected terms 0.00 (raw 0.00): The customer cannot get back into their account. Response: The customer cannot get back into their a | rejected terms 0.00 (raw 1.00): [account-security] For account recovery, ask for the registered email address and send a secure reco |
-| tune-outage-status-page | direct | supported | 0.68 | ANSWERABLE | rejected terms 0.00 (raw 1.00): To send customers who want the latest information during a confirmed outage, we should send them to  | answered terms 1.00 (raw 1.00): [incidents] During a confirmed outage, publish status updates at least every 30 minutes until recove |
-| tune-refund-window-order-id | direct | supported | 0.62 | ANSWERABLE | rejected terms 0.00 (raw 1.00): The conditions for getting a refund on a standard purchase are: 1. Order ID: The order ID must be pr | answered terms 1.00 (raw 1.00): [refunds] Standard purchases are refundable within 30 calendar days when the customer provides the o |
-| tune-duplicate-finance-time | paraphrased | supported | 0.55 | ANSWERABLE | rejected terms 0.00 (raw 0.00): We have gathered every needed billing detail for a customer who got billed twice and forwarded it fo | rejected terms 0.00 (raw 0.00): [refunds] Standard purchases are refundable within 30 calendar days when the customer provides the o |
-| tune-monthly-cancel | direct | supported | 0.62 | ANSWERABLE | rejected terms 0.00 (raw 0.50): The deadline to cancel is 30 days after the end of the paid billing period. | rejected terms 0.00 (raw 0.00): The deadline to cancel is the month-to-month plan. The plan is not fully refunded after the 30-day r |
-| tune-pause-start-day | direct | supported | 0.81 | ANSWERABLE | rejected terms 0.00 (raw 1.00): The pause begins on the date selected by the customer. | answered terms 1.00 (raw 1.00): [subscriptions] The pause begins on the date selected by the customer. [subscriptions] Monthly subsc |
-| tune-outage-update-frequency | paraphrased | supported | 0.61 | ANSWERABLE | rejected terms 0.00 (raw 0.00): The customer should contact the team to confirm the status of the service outage and request updates | rejected terms 0.00 (raw 0.00): [incidents] The team is still posting progress reports until the service is back to normal. [inciden |
-| tune-address-change-packing-cutoff | paraphrased | supported | 0.57 | ANSWERABLE | rejected terms 0.00 (raw 0.00): Our rule is that support loses the ability to update the destination when the customer enters the wr | rejected terms 0.00 (raw 0.00): [shipping] The customer should update the address at least every 30 minutes until the warehouse pack |
-| tune-workshop-ticket-vs-standard-refund | paraphrased | supported | 0.67 | ANSWERABLE | rejected terms 0.00 (raw 0.00): Yes, the customer is right. The refund policy states that the refund window is 30 days after purchas | rejected terms 0.00 (raw 0.00): The refund window is 30 days. The customer should contact the workshop's refund center to request a  |
-| tune-unsupported-international-shipping | near-miss | unsupported | 0.58 | NOT_ANSWERABLE | abstained | abstained |
-| tune-unsupported-workshop-ticket-transfer | near-miss | unsupported | 0.69 | NOT_ANSWERABLE | abstained | abstained |
-| tune-ood-pet-travel-policy | out-of-domain | unsupported | 0.14 | none (below threshold) | abstained | abstained |
-| tune-unsupported-authenticator-upload-file-types | near-miss | unsupported | 0.48 | NOT_ANSWERABLE | abstained | abstained |
-| tune-unsupported-duplicate-payment-proof-format | near-miss | unsupported | 0.58 | NOT_ANSWERABLE | abstained | abstained |
-| tune-unsupported-subscription-early-unpause | near-miss | unsupported | 0.79 | NOT_ANSWERABLE | abstained | abstained |
+| Case                                             | Type          | Truth       | Best dense | Gate                   | Baseline RAG                                                                                                                         | Hybrid RAG + LoRA                                                                                                                    |
+| ------------------------------------------------ | ------------- | ----------- | ---------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| tune-account-recovery-steps                      | paraphrased   | supported   | 0.61       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): The customer cannot get back into their account. Response: The customer cannot get back into their a | rejected terms 0.00 (raw 1.00): [account-security] For account recovery, ask for the registered email address and send a secure reco |
+| tune-outage-status-page                          | direct        | supported   | 0.68       | ANSWERABLE             | rejected terms 0.00 (raw 1.00): To send customers who want the latest information during a confirmed outage, we should send them to  | answered terms 1.00 (raw 1.00): [incidents] During a confirmed outage, publish status updates at least every 30 minutes until recove |
+| tune-refund-window-order-id                      | direct        | supported   | 0.62       | ANSWERABLE             | rejected terms 0.00 (raw 1.00): The conditions for getting a refund on a standard purchase are: 1. Order ID: The order ID must be pr | answered terms 1.00 (raw 1.00): [refunds] Standard purchases are refundable within 30 calendar days when the customer provides the o |
+| tune-duplicate-finance-time                      | paraphrased   | supported   | 0.55       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): We have gathered every needed billing detail for a customer who got billed twice and forwarded it fo | rejected terms 0.00 (raw 0.00): [refunds] Standard purchases are refundable within 30 calendar days when the customer provides the o |
+| tune-monthly-cancel                              | direct        | supported   | 0.62       | ANSWERABLE             | rejected terms 0.00 (raw 0.50): The deadline to cancel is 30 days after the end of the paid billing period.                          | rejected terms 0.00 (raw 0.00): The deadline to cancel is the month-to-month plan. The plan is not fully refunded after the 30-day r |
+| tune-pause-start-day                             | direct        | supported   | 0.81       | ANSWERABLE             | rejected terms 0.00 (raw 1.00): The pause begins on the date selected by the customer.                                               | answered terms 1.00 (raw 1.00): [subscriptions] The pause begins on the date selected by the customer. [subscriptions] Monthly subsc |
+| tune-outage-update-frequency                     | paraphrased   | supported   | 0.61       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): The customer should contact the team to confirm the status of the service outage and request updates | rejected terms 0.00 (raw 0.00): [incidents] The team is still posting progress reports until the service is back to normal. [inciden |
+| tune-address-change-packing-cutoff               | paraphrased   | supported   | 0.57       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): Our rule is that support loses the ability to update the destination when the customer enters the wr | rejected terms 0.00 (raw 0.00): [shipping] The customer should update the address at least every 30 minutes until the warehouse pack |
+| tune-workshop-ticket-vs-standard-refund          | paraphrased   | supported   | 0.67       | ANSWERABLE             | rejected terms 0.00 (raw 0.00): Yes, the customer is right. The refund policy states that the refund window is 30 days after purchas | rejected terms 0.00 (raw 0.00): The refund window is 30 days. The customer should contact the workshop's refund center to request a  |
+| tune-unsupported-international-shipping          | near-miss     | unsupported | 0.58       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-unsupported-workshop-ticket-transfer        | near-miss     | unsupported | 0.69       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-ood-pet-travel-policy                       | out-of-domain | unsupported | 0.14       | none (below threshold) | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-unsupported-authenticator-upload-file-types | near-miss     | unsupported | 0.48       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-unsupported-duplicate-payment-proof-format  | near-miss     | unsupported | 0.58       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
+| tune-unsupported-subscription-early-unpause      | near-miss     | unsupported | 0.79       | NOT_ANSWERABLE         | abstained                                                                                                                            | abstained                                                                                                                            |
 
 ## Appendix C. Per-case evidence, final test
 
 Generated from `reports/eval_final.json`. Replies are the saved raw replies, cut for the table. Truth: whether the policies answer the question.
 
-| Case | Truth | Best dense | Gate | Baseline RAG | Hybrid RAG + LoRA | Hybrid reply (start) |
-|---|---|---|---|---|---|---|
-| eval-refund-ticket | supported | 0.75 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.50) | answered, faithful yes, terms 1.00 (raw 1.00) | [refunds] The digital workshop tickets are refundable until 24 hours before the workshop starts. Requests received inside the final 24 hours are outside the refund window ... |
-| eval-duplicate-payment | supported | 0.51 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 1.00) | rejected, faithful no, terms 0.00 (raw 1.00) | [refunds] Collect the invoice number and both payment references. Finance reviews a complete duplicate-payment request within three business days. [refunds] Standard purc ... |
-| eval-authenticator | supported | 0.60 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.50) | answered, faithful yes, terms 0.00 (raw 0.00) | [incidents] [account-security] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incide ... |
-| eval-passport | supported | 0.61 | NOT_ANSWERABLE | abstained | abstained | (abstained) |
-| eval-packed-address | supported | 0.82 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.00) | answered, faithful yes, terms 1.00 (raw 1.00) | [shipping] A delivery address can be changed only before the warehouse packs the order. After packing, support cannot change the address. After dispatch, the customer may ... |
-| eval-standard-shipping | supported | 0.64 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 1.00) | answered, faithful yes, terms 1.00 (raw 1.00) | [shipping] Standard shipping usually takes three to five business days. Express shipping usually takes one to two business days. [shipping] Start with the direct answer. ... |
-| eval-annual-refund | supported | 0.72 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.00) | rejected, faithful no, terms 0.00 (raw 0.00) | [subscriptions] Annual subscriptions can be cancelled before the next renewal date. [refunds] Standard purchases are refundable within 30 calendar days when the customer ... |
-| eval-pause | supported | 0.89 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.50) | answered, faithful yes, terms 1.00 (raw 1.00) | [subscriptions] Monthly subscriptions can be paused once per calendar quarter for up to 30 days. The pause begins on the date selected by the customer. [subscriptions] [s ... |
-| eval-outage-updates | supported | 0.72 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 1.00) | rejected, faithful no, terms 0.00 (raw 1.00) | [incidents] During a confirmed outage, publish status updates at least every 30 minutes until recovery. Direct customers to the public status page for the latest confirme ... |
-| eval-log-secrets | supported | 0.70 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.50) | rejected, faithful no, terms 0.00 (raw 1.00) | [incidents] Diagnostic logs may include request IDs and timestamps, but must not include passwords, authentication tokens, one-time passcodes, or full payment-card detail ... |
-| eval-bank-chargeback | unsupported | 0.65 | NOT_ANSWERABLE | abstained | abstained | (abstained) |
-| eval-shipping-compensation | unsupported | 0.55 | NOT_ANSWERABLE | abstained | abstained | (abstained) |
-| eval-cafeteria | unsupported | 0.13 | none (below threshold) | abstained | abstained | (abstained) |
-| eval-bicycle | unsupported | 0.21 | none (below threshold) | abstained | abstained | (abstained) |
+| Case                       | Truth       | Best dense | Gate                   | Baseline RAG                                 | Hybrid RAG + LoRA                             | Hybrid reply (start)                                                                                                                                                           |
+| -------------------------- | ----------- | ---------- | ---------------------- | -------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| eval-refund-ticket         | supported   | 0.75       | ANSWERABLE             | rejected, faithful no, terms 0.00 (raw 0.50) | answered, faithful yes, terms 1.00 (raw 1.00) | [refunds] The digital workshop tickets are refundable until 24 hours before the workshop starts. Requests received inside the final 24 hours are outside the refund window ... |
+| eval-duplicate-payment     | supported   | 0.51       | ANSWERABLE             | rejected, faithful no, terms 0.00 (raw 1.00) | rejected, faithful no, terms 0.00 (raw 1.00)  | [refunds] Collect the invoice number and both payment references. Finance reviews a complete duplicate-payment request within three business days. [refunds] Standard purc ... |
+| eval-authenticator         | supported   | 0.60       | ANSWERABLE             | rejected, faithful no, terms 0.00 (raw 0.50) | answered, faithful yes, terms 0.00 (raw 0.00) | [incidents] [account-security] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incide ... |
+| eval-passport              | supported   | 0.61       | NOT_ANSWERABLE         | abstained                                    | abstained                                     | (abstained)                                                                                                                                                                    |
+| eval-packed-address        | supported   | 0.82       | ANSWERABLE             | rejected, faithful no, terms 0.00 (raw 0.00) | answered, faithful yes, terms 1.00 (raw 1.00) | [shipping] A delivery address can be changed only before the warehouse packs the order. After packing, support cannot change the address. After dispatch, the customer may ... |
+| eval-standard-shipping     | supported   | 0.64       | ANSWERABLE             | rejected, faithful no, terms 0.00 (raw 1.00) | answered, faithful yes, terms 1.00 (raw 1.00) | [shipping] Standard shipping usually takes three to five business days. Express shipping usually takes one to two business days. [shipping] Start with the direct answer. ...  |
+| eval-annual-refund         | supported   | 0.72       | ANSWERABLE             | rejected, faithful no, terms 0.00 (raw 0.00) | rejected, faithful no, terms 0.00 (raw 0.00)  | [subscriptions] Annual subscriptions can be cancelled before the next renewal date. [refunds] Standard purchases are refundable within 30 calendar days when the customer ...  |
+| eval-pause                 | supported   | 0.89       | ANSWERABLE             | rejected, faithful no, terms 0.00 (raw 0.50) | answered, faithful yes, terms 1.00 (raw 1.00) | [subscriptions] Monthly subscriptions can be paused once per calendar quarter for up to 30 days. The pause begins on the date selected by the customer. [subscriptions] [s ... |
+| eval-outage-updates        | supported   | 0.72       | ANSWERABLE             | rejected, faithful no, terms 0.00 (raw 1.00) | rejected, faithful no, terms 0.00 (raw 1.00)  | [incidents] During a confirmed outage, publish status updates at least every 30 minutes until recovery. Direct customers to the public status page for the latest confirme ... |
+| eval-log-secrets           | supported   | 0.70       | ANSWERABLE             | rejected, faithful no, terms 0.00 (raw 0.50) | rejected, faithful no, terms 0.00 (raw 1.00)  | [incidents] Diagnostic logs may include request IDs and timestamps, but must not include passwords, authentication tokens, one-time passcodes, or full payment-card detail ... |
+| eval-bank-chargeback       | unsupported | 0.65       | NOT_ANSWERABLE         | abstained                                    | abstained                                     | (abstained)                                                                                                                                                                    |
+| eval-shipping-compensation | unsupported | 0.55       | NOT_ANSWERABLE         | abstained                                    | abstained                                     | (abstained)                                                                                                                                                                    |
+| eval-cafeteria             | unsupported | 0.13       | none (below threshold) | abstained                                    | abstained                                     | (abstained)                                                                                                                                                                    |
+| eval-bicycle               | unsupported | 0.21       | none (below threshold) | abstained                                    | abstained                                     | (abstained)                                                                                                                                                                    |
