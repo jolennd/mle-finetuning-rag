@@ -1,0 +1,31 @@
+{
+  "adapter_path": "artifacts/support-lora-adapter",
+  "adapter_sha256": "2c4840735421dbe84f109632e8edcf805e07b520c98fec0c69f7688f1993066e",
+  "models": {
+    "base model": {
+      "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "requested": "(latest)",
+      "cached_snapshot": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+    },
+    "embedding model": {
+      "repo": "sentence-transformers/all-MiniLM-L6-v2",
+      "requested": "(latest)",
+      "cached_snapshot": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+    },
+    "local QA gate": {
+      "repo": "deepset/roberta-base-squad2",
+      "requested": "(latest)",
+      "cached_snapshot": "adc3b06f79f797d1c575d5479d6f5efe54a9e3b4"
+    },
+    "cross-encoder (negative result)": {
+      "repo": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "requested": "(latest)",
+      "cached_snapshot": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+    }
+  },
+  "max_new_tokens": "80",
+  "dense_threshold": 0.35,
+  "top_k": 3,
+  "gate": "groq",
+  "gate_model": "openai/gpt-oss-20b"
+}
