@@ -1,0 +1,242 @@
+{
+  "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "base_model_revision_requested": "(latest upstream)",
+  "base_model_revision_loaded": "(not reported by the library)",
+  "prompt_serialization": "generation.format_prompt(context, question), wrapped in the base model's chat template (one user turn, assistant turn opened). The loss counts the answer tokens only.",
+  "instruction": "Answer using only the context. Start with the direct answer, then the next action. Cite source IDs in square brackets.",
+  "lora": {
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05
+  },
+  "training": {
+    "sequence_length": 256,
+    "epochs": 8,
+    "learning_rate": 0.0002,
+    "random_seed": 42,
+    "batch_size": 4,
+    "optimizer": "AdamW",
+    "gradient_clip_norm": 1.0,
+    "device": "cpu"
+  },
+  "parameters": {
+    "trainable": 921600,
+    "total": 135436608,
+    "trainable_percent": 0.6805
+  },
+  "data": {
+    "file": "data/training/instruction_examples.jsonl",
+    "sha256": "a842ca7e98e2f0e37877f0c6d8d60b62479b217e1e0338ef0187b9fd6e65de07",
+    "examples_used": [
+      "train-refund-01",
+      "train-refund-02",
+      "train-refund-03",
+      "train-security-01",
+      "train-security-02",
+      "train-security-03",
+      "train-shipping-01",
+      "train-shipping-02",
+      "train-shipping-03",
+      "train-subscription-01",
+      "train-subscription-02",
+      "train-incident-01",
+      "train-incident-02",
+      "train-style-01",
+      "train-style-02",
+      "train-style-03"
+    ],
+    "examples_excluded": []
+  },
+  "loss": {
+    "first_step": 1.1608,
+    "last_step": 0.9373,
+    "mean_by_epoch": [
+      1.7835,
+      1.7092,
+      1.6047,
+      1.4793,
+      1.3348,
+      1.1994,
+      1.1533,
+      1.0863
+    ],
+    "history": [
+      {
+        "epoch": 1,
+        "step": 1,
+        "loss": 1.1608
+      },
+      {
+        "epoch": 1,
+        "step": 2,
+        "loss": 2.086
+      },
+      {
+        "epoch": 1,
+        "step": 3,
+        "loss": 1.8757
+      },
+      {
+        "epoch": 1,
+        "step": 4,
+        "loss": 2.0114
+      },
+      {
+        "epoch": 2,
+        "step": 5,
+        "loss": 2.0238
+      },
+      {
+        "epoch": 2,
+        "step": 6,
+        "loss": 1.3046
+      },
+      {
+        "epoch": 2,
+        "step": 7,
+        "loss": 1.7974
+      },
+      {
+        "epoch": 2,
+        "step": 8,
+        "loss": 1.7112
+      },
+      {
+        "epoch": 3,
+        "step": 9,
+        "loss": 1.6836
+      },
+      {
+        "epoch": 3,
+        "step": 10,
+        "loss": 2.1666
+      },
+      {
+        "epoch": 3,
+        "step": 11,
+        "loss": 1.1646
+      },
+      {
+        "epoch": 3,
+        "step": 12,
+        "loss": 1.4039
+      },
+      {
+        "epoch": 4,
+        "step": 13,
+        "loss": 1.1425
+      },
+      {
+        "epoch": 4,
+        "step": 14,
+        "loss": 1.8429
+      },
+      {
+        "epoch": 4,
+        "step": 15,
+        "loss": 1.2799
+      },
+      {
+        "epoch": 4,
+        "step": 16,
+        "loss": 1.6519
+      },
+      {
+        "epoch": 5,
+        "step": 17,
+        "loss": 1.6288
+      },
+      {
+        "epoch": 5,
+        "step": 18,
+        "loss": 1.5776
+      },
+      {
+        "epoch": 5,
+        "step": 19,
+        "loss": 0.6812
+      },
+      {
+        "epoch": 5,
+        "step": 20,
+        "loss": 1.4515
+      },
+      {
+        "epoch": 6,
+        "step": 21,
+        "loss": 1.8523
+      },
+      {
+        "epoch": 6,
+        "step": 22,
+        "loss": 1.3747
+      },
+      {
+        "epoch": 6,
+        "step": 23,
+        "loss": 1.2953
+      },
+      {
+        "epoch": 6,
+        "step": 24,
+        "loss": 0.2754
+      },
+      {
+        "epoch": 7,
+        "step": 25,
+        "loss": 0.9519
+      },
+      {
+        "epoch": 7,
+        "step": 26,
+        "loss": 1.2092
+      },
+      {
+        "epoch": 7,
+        "step": 27,
+        "loss": 1.1131
+      },
+      {
+        "epoch": 7,
+        "step": 28,
+        "loss": 1.339
+      },
+      {
+        "epoch": 8,
+        "step": 29,
+        "loss": 1.3161
+      },
+      {
+        "epoch": 8,
+        "step": 30,
+        "loss": 0.854
+      },
+      {
+        "epoch": 8,
+        "step": 31,
+        "loss": 1.2378
+      },
+      {
+        "epoch": 8,
+        "step": 32,
+        "loss": 0.9373
+      }
+    ]
+  },
+  "adapter_path": "artifacts/support-lora-adapter",
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.15.0",
+    "transformers": "5.22.0",
+    "peft": "0.21.2"
+  },
+  "started_utc": "2026-12-30T10:11:22+00:00",
+  "seconds": 18.2,
+  "note": "Training loss alone does not show that the adapter helps. Judge the adapter on held-out cases, against the baseline."
+}

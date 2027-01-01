@@ -1,0 +1,1140 @@
+{
+  "label": "cases_probe",
+  "created_utc": "2026-12-30T13:20:03+00:00",
+  "git_commit": "abb2cf3cf2f5ae8cbacc294757bfa855b2eca7de",
+  "dense_threshold": 0.35,
+  "top_k": 3,
+  "gate": "groq",
+  "simulated": false,
+  "summaries": {
+    "all cases": {
+      "cases": 15,
+      "excluded": [],
+      "gate_mean_seconds": 5.013357142857143,
+      "systems": {
+        "baseline RAG": {
+          "cases": 15,
+          "statuses": {
+            "rejected": 9,
+            "abstained": 6
+          },
+          "decision_accuracy": 1.0,
+          "unsupported_answered": 0,
+          "unsupported_total": 6,
+          "supported_abstained": 0,
+          "supported_total": 9,
+          "term_coverage": 0.0,
+          "forbidden_term_cases": 0,
+          "raw_term_coverage": 0.3888888888888889,
+          "repeated_tag_replies": 0,
+          "citation_check_pass": [
+            0,
+            9
+          ],
+          "faithful": [
+            0,
+            9
+          ],
+          "style_compliant": [
+            6,
+            6
+          ],
+          "withheld_replies": 9,
+          "mean_seconds_all": 0.4292666666666667,
+          "mean_seconds_generating": 0.6811111111111111
+        },
+        "hybrid RAG + LoRA": {
+          "cases": 15,
+          "statuses": {
+            "rejected": 6,
+            "answered": 3,
+            "abstained": 6
+          },
+          "decision_accuracy": 1.0,
+          "unsupported_answered": 0,
+          "unsupported_total": 6,
+          "supported_abstained": 0,
+          "supported_total": 9,
+          "term_coverage": 0.3333333333333333,
+          "forbidden_term_cases": 0,
+          "raw_term_coverage": 0.4444444444444444,
+          "repeated_tag_replies": 1,
+          "citation_check_pass": [
+            3,
+            9
+          ],
+          "faithful": [
+            3,
+            9
+          ],
+          "style_compliant": [
+            6,
+            9
+          ],
+          "withheld_replies": 6,
+          "mean_seconds_all": 0.5376666666666666,
+          "mean_seconds_generating": 0.8904444444444445
+        }
+      },
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "supported_cases": 9
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "tune-account-recovery-steps",
+      "type": "paraphrased",
+      "question": "A customer cannot get back into their account. How does support handle the recovery?",
+      "should_abstain": false,
+      "expected_sources": [
+        "account-security"
+      ],
+      "best_score": 0.611786520302056,
+      "first_rank": 1,
+      "top": [
+        [
+          "account-security",
+          1,
+          0.611786520302056
+        ],
+        [
+          "account-security",
+          0,
+          0.5041637521772991
+        ],
+        [
+          "subscriptions",
+          1,
+          0.3741846362150373
+        ]
+      ],
+      "gate": "ANSWERABLE",
+      "gate_seconds": 0.257,
+      "systems": {
+        "baseline RAG": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "The customer cannot get back into their account.\n\nResponse:\n\nThe customer cannot get back into their account.\n\nExplanation:\nThe customer is not able to get back into their account because they are not able to access their account through the secure upload portal.\n\nExplanation:\n\nThe customer cannot get back into their account because they are not able to access their account through the",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "account-security",
+            "subscriptions"
+          ],
+          "latency_seconds": 1.084,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        },
+        "hybrid RAG + LoRA": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "[account-security] For account recovery, ask for the registered email address and send a secure recovery link. If a customer lost access to an authenticator, identity verification must use the secure upload portal, never ordinary chat. [subscriptions] Annual subscriptions are not partially refunded after the 30-day refund window. [response-style] Start with the direct answer. Follow with",
+          "reason": "the reply cites sources that were not retrieved: response-style",
+          "cited_ids": [
+            "account-security",
+            "subscriptions",
+            "response-style"
+          ],
+          "retrieved_ids": [
+            "account-security",
+            "subscriptions"
+          ],
+          "latency_seconds": 1.218,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 1.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        }
+      }
+    },
+    {
+      "id": "tune-outage-status-page",
+      "type": "direct",
+      "question": "Where should we send customers who want the latest information during a confirmed outage?",
+      "should_abstain": false,
+      "expected_sources": [
+        "incidents"
+      ],
+      "best_score": 0.6765079343571807,
+      "first_rank": 1,
+      "top": [
+        [
+          "incidents",
+          0,
+          0.6765079343571807
+        ],
+        [
+          "incidents",
+          1,
+          0.34536007430762905
+        ],
+        [
+          "shipping",
+          1,
+          0.333419877255663
+        ]
+      ],
+      "gate": "ANSWERABLE",
+      "gate_seconds": 4.064,
+      "systems": {
+        "baseline RAG": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "To send customers who want the latest information during a confirmed outage, we should send them to the public status page for the latest confirmed information.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "incidents"
+          ],
+          "latency_seconds": 0.998,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 1.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        },
+        "hybrid RAG + LoRA": {
+          "status": "answered",
+          "text": "[incidents] During a confirmed outage, publish status updates at least every 30 minutes until recovery. Direct customers to the public status page for the latest confirmed information. [incidents]",
+          "raw_reply": "[incidents] During a confirmed outage, publish status updates at least every 30 minutes until recovery. Direct customers to the public status page for the latest confirmed information. [incidents]",
+          "reason": "",
+          "cited_ids": [
+            "incidents"
+          ],
+          "retrieved_ids": [
+            "incidents"
+          ],
+          "latency_seconds": 0.708,
+          "term_coverage": 1.0,
+          "raw_term_coverage": 1.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": true,
+          "style": {
+            "concise": true,
+            "answer_first": false,
+            "neutral": true,
+            "no_echo": true,
+            "cited": true
+          }
+        }
+      }
+    },
+    {
+      "id": "tune-refund-window-order-id",
+      "type": "direct",
+      "question": "What are the conditions for getting a refund on a standard purchase?",
+      "should_abstain": false,
+      "expected_sources": [
+        "refunds"
+      ],
+      "best_score": 0.6203483332397322,
+      "first_rank": 1,
+      "top": [
+        [
+          "refunds",
+          0,
+          0.6203483332397322
+        ],
+        [
+          "refunds",
+          2,
+          0.41977980556411554
+        ],
+        [
+          "refunds",
+          1,
+          0.3984749601656916
+        ]
+      ],
+      "gate": "ANSWERABLE",
+      "gate_seconds": 4.965,
+      "systems": {
+        "baseline RAG": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "The conditions for getting a refund on a standard purchase are:\n\n1. Order ID: The order ID must be provided within 30 calendar days after the purchase.\n2. Payment Refund: The payment reference must be provided within 30 calendar days after the purchase.\n3. Order Date: The order date must be provided within 30 calendar days after the purchase.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "refunds"
+          ],
+          "latency_seconds": 1.176,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 1.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        },
+        "hybrid RAG + LoRA": {
+          "status": "answered",
+          "text": "[refunds] Standard purchases are refundable within 30 calendar days when the customer provides the order ID. Approved refunds return to the original payment method. [refunds] For a duplicate payment, collect the invoice number and both payment references. Finance reviews a complete duplicate-payment request within three business days. [refunds] For a duplicate payment, collect the invoice number",
+          "raw_reply": "[refunds] Standard purchases are refundable within 30 calendar days when the customer provides the order ID. Approved refunds return to the original payment method. [refunds] For a duplicate payment, collect the invoice number and both payment references. Finance reviews a complete duplicate-payment request within three business days. [refunds] For a duplicate payment, collect the invoice number",
+          "reason": "",
+          "cited_ids": [
+            "refunds"
+          ],
+          "retrieved_ids": [
+            "refunds"
+          ],
+          "latency_seconds": 1.119,
+          "term_coverage": 1.0,
+          "raw_term_coverage": 1.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": true,
+          "style": {
+            "concise": false,
+            "answer_first": false,
+            "neutral": true,
+            "no_echo": false,
+            "cited": true
+          }
+        }
+      }
+    },
+    {
+      "id": "tune-duplicate-finance-time",
+      "type": "paraphrased",
+      "question": "We have gathered every needed billing detail for a customer who got billed twice and forwarded it for review. What turnaround time should we give them?",
+      "should_abstain": false,
+      "expected_sources": [
+        "refunds"
+      ],
+      "best_score": 0.5464046902908062,
+      "first_rank": 1,
+      "top": [
+        [
+          "refunds",
+          2,
+          0.5464046902908062
+        ],
+        [
+          "refunds",
+          0,
+          0.42386840185001995
+        ],
+        [
+          "shipping",
+          0,
+          0.37175070069156857
+        ]
+      ],
+      "gate": "ANSWERABLE",
+      "gate_seconds": 4.284,
+      "systems": {
+        "baseline RAG": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "We have gathered every needed billing detail for a customer who got billed twice and forwarded it for review. We should give them a 30-day turnaround time to ensure they receive the correct payment.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "refunds",
+            "shipping"
+          ],
+          "latency_seconds": 0.6,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        },
+        "hybrid RAG + LoRA": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "[refunds] Standard purchases are refundable within 30 calendar days when the customer provides the order ID. [shipping] Express shipping usually takes one to two business days. [response-style] Start with the direct answer. Follow with the next action the customer or support colleague should take. [response-style] Keep the reply concise, neutral, and specific. [response-",
+          "reason": "the reply cites sources that were not retrieved: response-style",
+          "cited_ids": [
+            "refunds",
+            "shipping",
+            "response-style"
+          ],
+          "retrieved_ids": [
+            "refunds",
+            "shipping"
+          ],
+          "latency_seconds": 1.08,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        }
+      }
+    },
+    {
+      "id": "tune-monthly-cancel",
+      "type": "direct",
+      "question": "A user on a month-to-month plan wants to stop their membership. What is the deadline to cancel, and how long will they keep using the service?",
+      "should_abstain": false,
+      "expected_sources": [
+        "subscriptions"
+      ],
+      "best_score": 0.621850739932921,
+      "first_rank": 1,
+      "top": [
+        [
+          "subscriptions",
+          0,
+          0.621850739932921
+        ],
+        [
+          "subscriptions",
+          2,
+          0.5644241909876834
+        ],
+        [
+          "subscriptions",
+          1,
+          0.5473177119638701
+        ]
+      ],
+      "gate": "ANSWERABLE",
+      "gate_seconds": 4.679,
+      "systems": {
+        "baseline RAG": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "The deadline to cancel is 30 days after the end of the paid billing period.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "subscriptions"
+          ],
+          "latency_seconds": 0.35,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.5,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        },
+        "hybrid RAG + LoRA": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "The deadline to cancel is the month-to-month plan. The plan is not fully refunded after the 30-day refund window. The pause begins on the date selected by the customer.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "subscriptions"
+          ],
+          "latency_seconds": 0.603,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        }
+      }
+    },
+    {
+      "id": "tune-pause-start-day",
+      "type": "direct",
+      "question": "When does a subscription pause begin?",
+      "should_abstain": false,
+      "expected_sources": [
+        "subscriptions"
+      ],
+      "best_score": 0.8144693877290101,
+      "first_rank": 1,
+      "top": [
+        [
+          "subscriptions",
+          2,
+          0.8144693877290101
+        ],
+        [
+          "subscriptions",
+          0,
+          0.6364217081661965
+        ],
+        [
+          "subscriptions",
+          1,
+          0.44545315600503
+        ]
+      ],
+      "gate": "ANSWERABLE",
+      "gate_seconds": 5.631,
+      "systems": {
+        "baseline RAG": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "The pause begins on the date selected by the customer.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "subscriptions"
+          ],
+          "latency_seconds": 0.281,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 1.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        },
+        "hybrid RAG + LoRA": {
+          "status": "answered",
+          "text": "[subscriptions] The pause begins on the date selected by the customer. [subscriptions] Monthly subscriptions can be cancelled before the next renewal date. [subscriptions] Annual subscriptions are not partially refunded after the 30-day refund window. [subscriptions] [subscriptions] [subscriptions] [subscriptions] [subscriptions] [",
+          "raw_reply": "[subscriptions] The pause begins on the date selected by the customer. [subscriptions] Monthly subscriptions can be cancelled before the next renewal date. [subscriptions] Annual subscriptions are not partially refunded after the 30-day refund window. [subscriptions] [subscriptions] [subscriptions] [subscriptions] [subscriptions] [",
+          "reason": "",
+          "cited_ids": [
+            "subscriptions"
+          ],
+          "retrieved_ids": [
+            "subscriptions"
+          ],
+          "latency_seconds": 1.046,
+          "term_coverage": 1.0,
+          "raw_term_coverage": 1.0,
+          "repeated_tag": true,
+          "forbidden_hits": [],
+          "faithful": true,
+          "style": {
+            "concise": true,
+            "answer_first": false,
+            "neutral": true,
+            "no_echo": true,
+            "cited": true
+          }
+        }
+      }
+    },
+    {
+      "id": "tune-outage-update-frequency",
+      "type": "paraphrased",
+      "question": "A customer says the service has been down since noon and wants to know if the team is still posting progress reports until things are back to normal. What should we tell them?",
+      "should_abstain": false,
+      "expected_sources": [
+        "incidents"
+      ],
+      "best_score": 0.6115244248983374,
+      "first_rank": 1,
+      "top": [
+        [
+          "incidents",
+          0,
+          0.6115244248983374
+        ],
+        [
+          "subscriptions",
+          2,
+          0.339592718987757
+        ],
+        [
+          "incidents",
+          1,
+          0.29222638923720734
+        ]
+      ],
+      "gate": "ANSWERABLE",
+      "gate_seconds": 5.233,
+      "systems": {
+        "baseline RAG": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "The customer should contact the team to confirm the status of the service outage and request updates on the progress of the team's efforts to restore normal operations.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "incidents"
+          ],
+          "latency_seconds": 0.447,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        },
+        "hybrid RAG + LoRA": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "[incidents] The team is still posting progress reports until the service is back to normal. [incident-type] [incident-date] [incident-description] [incident-status] [incorrect-information] [incorrect-evidence] [incorrect-evidence-source] [incorrect-evidence-source-id] [incorrect-evidence-source",
+          "reason": "the reply cites sources that were not retrieved: incident-type, incident-date, incident-description, incident-status, incorrect-information, incorrect-evidence, incorrect-evidence-source, incorrect-evidence-source-id",
+          "cited_ids": [
+            "incidents",
+            "incident-type",
+            "incident-date",
+            "incident-description",
+            "incident-status",
+            "incorrect-information",
+            "incorrect-evidence",
+            "incorrect-evidence-source",
+            "incorrect-evidence-source-id"
+          ],
+          "retrieved_ids": [
+            "incidents"
+          ],
+          "latency_seconds": 1.062,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        }
+      }
+    },
+    {
+      "id": "tune-address-change-packing-cutoff",
+      "type": "paraphrased",
+      "question": "A customer placed an order an hour ago and realized they typed the wrong apartment number. They want to know at what point in fulfillment support loses the ability to update the destination. What is our rule?",
+      "should_abstain": false,
+      "expected_sources": [
+        "shipping"
+      ],
+      "best_score": 0.5677273547462733,
+      "first_rank": 1,
+      "top": [
+        [
+          "shipping",
+          1,
+          0.5677273547462733
+        ],
+        [
+          "incidents",
+          0,
+          0.4680262815362386
+        ],
+        [
+          "refunds",
+          2,
+          0.3315036269405708
+        ]
+      ],
+      "gate": "ANSWERABLE",
+      "gate_seconds": 4.746,
+      "systems": {
+        "baseline RAG": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "Our rule is that support loses the ability to update the destination when the customer enters the wrong apartment number.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "incidents",
+            "shipping"
+          ],
+          "latency_seconds": 0.366,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        },
+        "hybrid RAG + LoRA": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "[shipping] The customer should update the address at least every 30 minutes until the warehouse packs the order. [incidents] The customer should also update the address at least every 30 minutes until the warehouse packs the order. [response-style] [shipping]",
+          "reason": "the reply cites sources that were not retrieved: response-style",
+          "cited_ids": [
+            "shipping",
+            "incidents",
+            "response-style"
+          ],
+          "retrieved_ids": [
+            "incidents",
+            "shipping"
+          ],
+          "latency_seconds": 0.798,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        }
+      }
+    },
+    {
+      "id": "tune-workshop-ticket-vs-standard-refund",
+      "type": "paraphrased",
+      "question": "A customer bought a ticket to an online workshop three days ago, and the session starts in 10 hours. They claim they are still entitled to a refund because it has been less than 30 days since purchase. Are they right?",
+      "should_abstain": false,
+      "expected_sources": [
+        "refunds"
+      ],
+      "best_score": 0.6712530979604775,
+      "first_rank": 1,
+      "top": [
+        [
+          "refunds",
+          1,
+          0.6712530979604775
+        ],
+        [
+          "refunds",
+          0,
+          0.5624067094452841
+        ],
+        [
+          "subscriptions",
+          1,
+          0.4587814664567476
+        ]
+      ],
+      "gate": "ANSWERABLE",
+      "gate_seconds": 5.474,
+      "systems": {
+        "baseline RAG": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "Yes, the customer is right. The refund policy states that the refund window is 30 days after purchase, and the refund is not partially refunded after the 30-day window. The customer is entitled to a refund because they have not received the order ID within the 30-day window.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "refunds",
+            "subscriptions"
+          ],
+          "latency_seconds": 0.828,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        },
+        "hybrid RAG + LoRA": {
+          "status": "rejected",
+          "text": "",
+          "raw_reply": "The refund window is 30 days. The customer should contact the workshop's refund center to request a refund.",
+          "reason": "the reply cites no source",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "refunds",
+            "subscriptions"
+          ],
+          "latency_seconds": 0.38,
+          "term_coverage": 0.0,
+          "raw_term_coverage": 0.0,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": null
+        }
+      }
+    },
+    {
+      "id": "tune-unsupported-international-shipping",
+      "type": "near-miss",
+      "question": "How many business days does international shipping take to Europe?",
+      "should_abstain": true,
+      "expected_sources": [],
+      "best_score": 0.581416135046227,
+      "first_rank": null,
+      "top": [
+        [
+          "shipping",
+          0,
+          0.581416135046227
+        ],
+        [
+          "shipping",
+          1,
+          0.2555342922463525
+        ],
+        [
+          "subscriptions",
+          2,
+          0.2066829212674618
+        ]
+      ],
+      "gate": "NOT_ANSWERABLE",
+      "gate_seconds": 5.305,
+      "systems": {
+        "baseline RAG": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "shipping"
+          ],
+          "latency_seconds": 0.06,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        },
+        "hybrid RAG + LoRA": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "shipping"
+          ],
+          "latency_seconds": 0.01,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        }
+      }
+    },
+    {
+      "id": "tune-unsupported-workshop-ticket-transfer",
+      "type": "near-miss",
+      "question": "If I miss the 24-hour refund deadline for a digital workshop ticket, can I transfer my ticket to a colleague instead?",
+      "should_abstain": true,
+      "expected_sources": [],
+      "best_score": 0.6948411275632457,
+      "first_rank": null,
+      "top": [
+        [
+          "refunds",
+          1,
+          0.6948411275632457
+        ],
+        [
+          "refunds",
+          0,
+          0.42576476244596007
+        ],
+        [
+          "subscriptions",
+          1,
+          0.34901540339825243
+        ]
+      ],
+      "gate": "NOT_ANSWERABLE",
+      "gate_seconds": 6.379,
+      "systems": {
+        "baseline RAG": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "refunds"
+          ],
+          "latency_seconds": 0.068,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        },
+        "hybrid RAG + LoRA": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "refunds"
+          ],
+          "latency_seconds": 0.007,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        }
+      }
+    },
+    {
+      "id": "tune-ood-pet-travel-policy",
+      "type": "out-of-domain",
+      "question": "Are small dogs allowed in the cabin on domestic flights if they stay inside an under-seat carrier?",
+      "should_abstain": true,
+      "expected_sources": [],
+      "best_score": 0.14430856910011486,
+      "first_rank": null,
+      "top": [
+        [
+          "shipping",
+          1,
+          0.14430856910011486
+        ],
+        [
+          "account-security",
+          0,
+          0.08700311630648014
+        ],
+        [
+          "incidents",
+          1,
+          0.055636351622917454
+        ]
+      ],
+      "gate": "",
+      "gate_seconds": 0.0,
+      "systems": {
+        "baseline RAG": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "no retrieved chunk passed the evidence threshold",
+          "cited_ids": [],
+          "retrieved_ids": [],
+          "latency_seconds": 0.007,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        },
+        "hybrid RAG + LoRA": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "no retrieved chunk passed the evidence threshold",
+          "cited_ids": [],
+          "retrieved_ids": [],
+          "latency_seconds": 0.006,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        }
+      }
+    },
+    {
+      "id": "tune-unsupported-authenticator-upload-file-types",
+      "type": "near-miss",
+      "question": "Which file formats and maximum file size are accepted in the secure upload portal when verifying identity after losing an authenticator?",
+      "should_abstain": true,
+      "expected_sources": [],
+      "best_score": 0.4842127458106792,
+      "first_rank": null,
+      "top": [
+        [
+          "account-security",
+          1,
+          0.4842127458106792
+        ],
+        [
+          "account-security",
+          0,
+          0.2708796333278886
+        ],
+        [
+          "incidents",
+          1,
+          0.2238150048434322
+        ]
+      ],
+      "gate": "NOT_ANSWERABLE",
+      "gate_seconds": 6.65,
+      "systems": {
+        "baseline RAG": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "account-security"
+          ],
+          "latency_seconds": 0.058,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        },
+        "hybrid RAG + LoRA": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "account-security"
+          ],
+          "latency_seconds": 0.01,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        }
+      }
+    },
+    {
+      "id": "tune-unsupported-duplicate-payment-proof-format",
+      "type": "near-miss",
+      "question": "Does Finance require customers to upload PDF bank statements alongside the invoice number and both payment references when submitting a duplicate-payment request?",
+      "should_abstain": true,
+      "expected_sources": [],
+      "best_score": 0.5788234344795985,
+      "first_rank": null,
+      "top": [
+        [
+          "refunds",
+          2,
+          0.5788234344795985
+        ],
+        [
+          "refunds",
+          0,
+          0.32751952392453876
+        ],
+        [
+          "refunds",
+          1,
+          0.28413366017584846
+        ]
+      ],
+      "gate": "NOT_ANSWERABLE",
+      "gate_seconds": 6.256,
+      "systems": {
+        "baseline RAG": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "refunds"
+          ],
+          "latency_seconds": 0.054,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        },
+        "hybrid RAG + LoRA": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "refunds"
+          ],
+          "latency_seconds": 0.009,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        }
+      }
+    },
+    {
+      "id": "tune-unsupported-subscription-early-unpause",
+      "type": "near-miss",
+      "question": "If a customer pauses their active subscription for 30 days, can they end the pause early and resume billing immediately?",
+      "should_abstain": true,
+      "expected_sources": [],
+      "best_score": 0.7919669927644513,
+      "first_rank": null,
+      "top": [
+        [
+          "subscriptions",
+          2,
+          0.7919669927644513
+        ],
+        [
+          "subscriptions",
+          0,
+          0.6357074822508826
+        ],
+        [
+          "subscriptions",
+          1,
+          0.5446148322902331
+        ]
+      ],
+      "gate": "NOT_ANSWERABLE",
+      "gate_seconds": 6.264,
+      "systems": {
+        "baseline RAG": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "subscriptions"
+          ],
+          "latency_seconds": 0.062,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        },
+        "hybrid RAG + LoRA": {
+          "status": "abstained",
+          "text": "The approved material is insufficient to answer this question. Escalate for manual review.",
+          "raw_reply": "",
+          "reason": "the answerability check found no answer in the evidence",
+          "cited_ids": [],
+          "retrieved_ids": [
+            "subscriptions"
+          ],
+          "latency_seconds": 0.009,
+          "term_coverage": null,
+          "raw_term_coverage": null,
+          "repeated_tag": false,
+          "forbidden_hits": [],
+          "faithful": false,
+          "style": {
+            "escalates": true
+          }
+        }
+      }
+    }
+  ]
+}
