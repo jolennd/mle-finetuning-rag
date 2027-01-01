@@ -1,17 +1,15 @@
-# Fine-Tuning + RAG Project
+# Fine-Tuning + RAG Project: Northstar support assistant
 
-Use this repository as a **template** for your hybrid language-model
-project. Build an assistant for the fictional Northstar customer-support team
-that retrieves current policy evidence and uses a locally trained LoRA adapter to produce concise,
-evidence-aware replies. Create pull requests in your own copy even if you are
-working alone, and use them to track your progress.
+A fictional customer-support assistant for Northstar. It retrieves approved policy text,
+answers in a short evidence-aware reply with citations, and abstains when the policies do
+not answer the question. Two answer paths share the same retriever, prompt, threshold and
+answerability gate. They differ in one thing only: whether a locally trained LoRA adapter
+is loaded on the base model. The project measures whether that adapter adds enough value to
+justify its training, deployment and maintenance cost.
 
-This assignment combines the earlier work on
-retrieval-augmented generation (RAG),
-vector search, and parameter-efficient fine-tuning.
-It follows the earlier strategy lesson by turning the selected hybrid pattern
-into an assessed implementation with a real local fine-tuning run and a
-measured comparison against a baseline RAG system.
+It combines earlier work on retrieval-augmented generation (RAG), vector search and
+parameter-efficient fine-tuning, with a real local fine-tuning run and a measured comparison
+against a baseline RAG system.
 
 ## Learning Objectives
 
@@ -25,37 +23,44 @@ By the end of this repository, you should be able to:
 - Decide whether adaptation adds enough value to justify its training,
   deployment, and maintenance cost.
 
-## Learning Path
+## Architecture
 
 ```mermaid
 flowchart LR
-    A["Policy sources"] --> B["Chunk, embed, and index"]
-    C["Training examples"] --> D["Train LoRA adapter"]
-    Q["Held-out question"] --> E["Retrieve current evidence"]
-    B --> E
-    E --> F["Baseline RAG"]
-    E --> G["Hybrid RAG + LoRA"]
-    D --> G
-    F --> H["Shared evaluation"]
-    G --> H
-    H --> I["Decision report"]
+    P["6 policy documents"] --> C["Chunk + embed (MiniLM)"]
+    C --> Q["In-memory Qdrant index"]
+    U["Question"] --> R["Top-3 retrieval"]
+    Q --> R
+    R --> T{"Dense score >= 0.35?"}
+    T -- no --> A["Abstain and escalate"]
+    T -- yes --> G{"Groq answerability gate"}
+    G -- not answerable --> A
+    G -- answerable --> B["Baseline: SmolLM2-135M"]
+    G -- answerable --> H["Hybrid: SmolLM2-135M + LoRA"]
+    B --> V["Citation check"]
+    H --> V
+    V --> O["Answer, rejected or fallback"]
 ```
 
-| File / Folder | Description |
-|---|---|
-| [**Project Description**](project-description.md) | Scenario, milestones, deliverables, and acceptance checklist. |
+- **Retrieval:** `sentence-transformers/all-MiniLM-L6-v2`, local Qdrant, 13 indexed chunks. The response-style guide is passed to the model as style guidance and is not indexed.
+- **Answerability:** the dense threshold (0.35, chosen on the calibration half of the tuning set) plus a Groq judge (`openai/gpt-oss-20b`) that decides whether the evidence answers this specific question. A local QA-model gate and a cross-encoder rerank were tested and not adopted.
+- **Generation:** `HuggingFaceTB/SmolLM2-135M-Instruct`, at most 80 new tokens, the same for both systems.
+- **Adapter:** LoRA rank 8, alpha 16, q/k/v/o projections, 8 epochs on the 16 supplied examples (0.68% of parameters trainable, about 3.6 MB).
+- **Statuses:** answered, abstained, rejected (citation check failed), simulated, fallback.
 
-### Additional Folders and Files
-
-| File / Folder | Description |
-|---|---|
-| [**data/knowledge_base**](data/knowledge_base/) | Approved support policies the assistant may cite. |
-| [**data/training**](data/training/) | Example support replies for training the LoRA adapter. |
-| [**data/evaluation**](data/evaluation/) | Labeled questions for benchmarking both systems. |
-| [**solution**](solution/README.md) | Runnable reference implementation and tests. Inspect after attempting the project. |
-| [**.env.example**](.env.example) | Local model and retrieval configuration template. |
-| [**pyproject.toml**](pyproject.toml) | Project configuration and dependencies. |
-| [**uv.lock**](uv.lock) | Dependency lock file. |
+| File / Folder                                     | Description                                                                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [**Project Description**](project-description.md) | Scenario, milestones, deliverables, and acceptance checklist.                                                                   |
+| [**data/knowledge_base**](data/knowledge_base/)   | Approved support policies the assistant may cite.                                                                               |
+| [**data/training**](data/training/)               | 16 example support replies for training the LoRA adapter.                                                                       |
+| [**data/tuning**](data/tuning/)                   | 30 cases used to choose the threshold and the gate. Frozen at commit `abb2cf3cf2f5ae8cbacc294757bfa855b2eca7de`.                |
+| [**data/evaluation**](data/evaluation/)           | 14 labeled questions for the final test. Run once, after the freeze tag. Never used for tuning.                                 |
+| [**src**](src/)                                   | Retrieval, answerability gates, generation, training, data validation, evaluation.                                              |
+| [**tests**](tests/)                               | 122 tests covering data contracts, retrieval metadata, unsupported questions, citations, gates, training guards and evaluation. |
+| [**reports**](reports/)                           | Evaluation report, training run records and evaluation results.                                                                 |
+| [**.env.example**](.env.example)                  | Local model and retrieval configuration template.                                                                               |
+| [**pyproject.toml**](pyproject.toml)              | Project configuration and dependencies.                                                                                         |
+| [**uv.lock**](uv.lock)                            | Dependency lock file.                                                                                                           |
 
 ## Setup
 
@@ -116,7 +121,7 @@ cd <repo-name>
 uv sync
 ```
 
-The first training and evaluation runs download the configured public models from the [Hugging Face Hub](https://huggingface.co/docs/hub/index). The reference solution uses local Sentence Transformers embeddings, Qdrant local mode, and SmolLM2 with PEFT. The default base and embedding model revisions are pinned. Set `BASE_MODEL_REVISION` or `EMBEDDING_REVISION` explicitly when changing models. No hosted service or API key is required. Keep generated adapters, vector storage, and evaluation traces out of Git.
+The first training and evaluation runs download the configured public models from the [Hugging Face Hub](https://huggingface.co/docs/hub/index). The project uses local Sentence Transformers embeddings, Qdrant local mode, and SmolLM2 with PEFT. Model revisions are not pinned. The exact snapshots used are recorded with `uv run python -m src.revisions` and in the freeze record, and are listed in the evaluation report. Set `BASE_MODEL_REVISION` or `EMBEDDING_REVISION` explicitly to pin a revision. Generated adapters, vector storage and the `artifacts/` folder stay out of Git. The evaluation results in `reports/eval_*.json` are committed as evidence. They contain raw model replies to synthetic questions only.
 
 ---
 
@@ -128,10 +133,17 @@ Copy the default local model and retrieval settings:
 cp .env.example .env
 ```
 
-The reference solution runs locally without a hosted API key. Keep the default settings for your first run; `.env` lets you change them later.
+The main system needs a hosted Groq model for the answerability gate. Add these two lines to `.env` with your own values:
+
+```
+GROQ_API_KEY=<your key>
+GROQ_MODEL=openai/gpt-oss-20b
+```
+
+The free tier allows about 10 requests per minute, so runs are paced and a gated question takes about 5 seconds. Without a key, use `--gate none`. Then the dense threshold alone decides. That is a weaker, clearly labelled fallback. Only synthetic questions and policy text are sent to Groq. Real customer data must never go into prompts, logs or live calls.
 
 > [!CAUTION]
-> Never commit `.env`. It is git-ignored because environment files often hold secrets. Only `.env.example`, with placeholder or default values, belongs in the repository.
+> Never commit `.env`. It is git-ignored because environment files often hold secrets. Only `.env.example`, with placeholder or default values, belongs in the repository. If a key is ever exposed, revoke it in the Groq console.
 
 ---
 
@@ -146,7 +158,64 @@ Launch VS Code in the project root folder:
 code .
 ```
 
-Select the Python interpreter in `.venv/` created by `uv sync`. Run the [reference solution commands](solution/README.md#run-the-reference-workflow) from the project root.
+Select the Python interpreter in `.venv/` created by `uv sync`.
+
+## Commands
+
+Run everything from the project root.
+
+```bash
+uv run pytest -q                                   # 122 tests
+uv run python -m src.data_validation               # check the data layers
+uv run python -m src.retrieval "Can a workshop ticket be refunded 12 hours before?"
+uv run python -m src.retrieval_analysis            # recall, MRR, threshold table (tuning set)
+uv run python -m src.gate_analysis --half calibration --groq
+uv run python -m src.training train --dry-run      # check serialization and lengths
+uv run python -m src.training train                # train and save the adapter
+uv run python -m src.training reload               # reload the adapter and answer once
+uv run python -m src.revisions                     # exact model snapshots in the cache
+uv run python -m src.evaluation --simulated --gate none     # dry run, no model, no key
+uv run python -m src.evaluation --half calibration          # tuning set, calibration half
+uv run python -m src.evaluation --half probe                # probe half, written once
+uv run python -m src.evaluation --record-freeze             # freeze record, then tag
+uv run python -m src.evaluation --cases data/evaluation/cases.json --final   # once, after the tag
+```
+
+The analysis commands refuse the final-test file. The final run needs the freeze tag on the
+current commit, a clean working tree and a freeze record that matches the live setup, and its
+results file is created only once.
+
+## Results
+
+Tuning set (15 cases per half, registered 8-epoch adapter, Groq gate, threshold 0.35):
+
+| Measure                | Calibration baseline | Calibration hybrid | Probe baseline | Probe hybrid |
+| ---------------------- | -------------------- | ------------------ | -------------- | ------------ |
+| Decision accuracy      | 0.87                 | 0.93               | 1.00           | 1.00         |
+| Unsupported answered   | 0/6                  | 0/6                | 0/6            | 0/6          |
+| Required-term coverage | 0.00                 | 0.17               | 0.00           | 0.33         |
+| Citation faithfulness  | 0/9                  | 6/9                | 0/9            | 3/9          |
+| Usable answers         | 0                    | 1                  | 0              | 3            |
+
+Gate comparison (correct decisions out of 15): on the calibration half, dense threshold only
+11, local QA gate 11, Groq gate 15. On the probe half, run once: 10, 12 and 15.
+
+PENDING: final-test table (14 cases, plus the run without `eval-annual-refund`).
+
+## Conclusion
+
+What the tuning runs already show: the adapter mostly teaches the citation format. Replies
+are often cut at the 80-token cap or copy retrieved context after a correct first sentence.
+A longer-trained variant (24 epochs) was tried once and rejected by its pre-written rule.
+The Groq gate, not the adapter, does most of the abstention work.
+
+## Limits
+
+- Small sets (30 tuning cases, 14 final cases), one seed, one adapter run.
+- The dense threshold was chosen after the dense calibration scores had been seen.
+- Two training examples overlap with final-test questions above the 0.35 review line (0.44 and 0.40). Both were kept and are disclosed in the report.
+- The baseline always runs before the hybrid on each question, so latency comparisons favor the second system slightly.
+- Details, per-case tables and failure analysis: [`reports/evaluation_report.md`](reports/evaluation_report.md).
 
 ## Required Deliverables
 
