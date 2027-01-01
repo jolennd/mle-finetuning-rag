@@ -70,7 +70,7 @@ Disclosed overlaps between layers, measured by embedding similarity with a revie
 
 Both training examples were kept after review and the overlap is reported here. The final results are therefore reported twice, with all 14 cases and without eval-annual-refund (section 12).
 
-PENDING: owner to confirm the wording for how the tuning cases were drafted and checked against the other layers, and the statement about AI assistance (section 14).
+The 30 tuning cases were created with the assistance of AI models that only saw the knowledge base. Claude Sonnet 5.5 helped draft the first round of candidates, and Google Gemini 4 Hydrogen assisted with the rest. A separate Claude working session, which had also seen the final test and the training questions, suggested a wording for one case. It corrected terms, types, ids and rationales, checked every source quote against the knowledge base, and ran word-overlap and embedding-similarity checks against both other layers. The highest word overlap was 0.26 with the final test and 0.31 with the training questions, and no embedding match was flagged at 0.85. I read every case and its source quote against the knowledge base, confirmed that every unsupported case has no answer there, and froze the set in a commit before any threshold was chosen.
 
 ## 5. Retrieval
 
@@ -275,7 +275,7 @@ How to read the rule: required-term coverage counts only replies that pass the c
 - One seed and one training run per setting. One adapter variant was tried.
 - The final test is small (14 cases, 4 unsupported). The two overlaps in section 4 are disclosed and handled by the sensitivity run.
 - Detection of a re-formatted copy of the final test is by exact id or question match only.
-- PENDING: statement about AI assistance (owner to word). Private notes record which files an AI assistant helped to draft, a read-only second review of the code by another agent, and the owner's reading and edits.
+- Claude (Anthropic) helped draft the code in `src/`, the tests in `tests/` and this report. I read and edited every drafted file before it was committed. A second Claude agent reviewed `src/` and `tests/` read-only in two rounds. It could not run code or open the data folders, and its findings were checked against the code and fixed with tests. The tuning cases were drafted as described in section 4. The reference solution was deleted before work began and was not shown to any agent. I ran every training and evaluation command myself, and the tables in this report are generated from the saved result files and were not typed by hand. No real customer data was used. Only synthetic questions and policy text were sent to the Groq gate.
 
 ## 15. How to reproduce
 
