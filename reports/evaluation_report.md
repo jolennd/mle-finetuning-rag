@@ -1,8 +1,8 @@
-<!-- DRAFT 1 (2026-12-30). The final test has not been run. Remove this comment and every line starting with "PENDING" before the report is submitted. -->
+<!-- DRAFT 2 (2027-01-01). The final test was run once. Remove this comment before the report is submitted. -->
 
 # Evaluation report: fine-tuned small model with retrieval (module 5.7, project 81)
 
-Status: first draft. Tuning-set results are complete (calibration and probe halves). The final test, the keep, revise or reject recommendation and the final per-case evidence are PENDING.
+Status: second draft. The tuning-set results (calibration and probe halves) and the single final-test run are complete, and the recommendation follows the rule fixed before the final run. The remaining step is the owner's read.
 
 ## 1. Summary
 
@@ -16,7 +16,12 @@ What the tuning-set evidence shows so far (30 cases written for this project, sp
 - The adapter's replies often copy retrieved context after a correct first sentence, repeat a tag, or state something the cited document does not say. Citation faithfulness measures only that a cited source was retrieved, so it rewards some of these replies (section 10).
 - A longer-trained variant (24 epochs) sounds more like the style guide and produced no usable answers on the calibration half. It was rejected by a rule written before it was trained (section 7).
 
-PENDING: final-test results and the recommendation (section 12).
+What the final test shows (14 cases supplied by the course, run once on 2027-01-01 after the `final-freeze` tag on commit edbcaf4, with no gate failures):
+
+- Decision accuracy is 0.93 for both systems (13 of 14). Neither answered any of the 4 unsupported questions. The one miss is the same for both: eval-passport is a supported question that the Groq gate refused.
+- The baseline wrote no citation, so the citation check withheld 9 of its 9 attempted replies. With the adapter, 5 of 10 supported cases had a valid citation to an expected source (faithfulness 5/10 against 0/10). Required-term coverage is 0.40 against 0.00, and the hybrid covers every required term in 4 of the 14 cases. Without eval-annual-refund the direction is the same (faithfulness 5/9 against 0/9, coverage 0.44 against 0.00, 4 cases).
+- A manual reading is less flattering. Of the 5 answered hybrid replies, 1 is clean and correct, 1 cites the right policy but never states the verdict, 2 have a correct first sentence followed by tag loops or copied style text, and 1 is only a loop of tags. None of the 5 meets the style rubric, and 3 repeat a tag.
+- Recommendation by the pre-registered rule: **Keep**. The hybrid is no worse on decision accuracy and faithfulness and better on required-term coverage in 4 of 14 cases (threshold 2). The gain is mostly the citation format plus a few correct policy sentences. It is a base to improve, not a finished system (section 12).
 
 ## 2. What was compared
 
@@ -44,7 +49,7 @@ Course questions, answered in section 11 and again after the final run: which he
 | Generation | greedy decoding, at most 80 new tokens, full precision (float32), CPU |
 | Software | Python 3.13.18, torch 2.15.0, transformers 5.22.0, peft 0.21.2 |
 
-The model revisions in the project settings are left empty, so the libraries use the latest upstream weights. The snapshot hashes above are what the local cache held on 2026-12-30, so a result can be tied to them. PENDING: confirm the same snapshots in the freeze record before the final run.
+The model revisions in the project settings are left empty, so the libraries use the latest upstream weights. The snapshot hashes above are what the local cache held on 2026-12-30, so a result can be tied to them. The freeze record (`reports/freeze_record.json`, committed before the final run) holds the same four snapshot hashes and the adapter hash, and the final run refused to start unless the live setup matched it.
 
 ## 4. Data and validation
 
@@ -77,7 +82,7 @@ The 30 tuning cases were created with the assistance of AI models that only saw 
 - Index: 13 chunks, top-k 3. The style guide is left out of the index. With it indexed, MRR on the calibration half was 0.93 and one case had a style chunk ranked above the expected policy. Without it, MRR was 1.00 and no style chunk outranked a policy.
 - Metrics are at document level: a hit means a chunk of the right policy document, not the exact chunk.
 - Tuning set, calibration half: recall@3 1.00, MRR 1.00 over 9 supported cases. Probe half: recall@3 1.00, MRR 1.00 over 9 supported cases.
-- PENDING: final-test recall@3 and MRR.
+- Final test: recall@3 1.00 and MRR 1.00 over 10 supported cases (9 without eval-annual-refund).
 - Negative result: a cross-encoder re-ranker (ms-marco MiniLM) did not separate supported from unsupported questions either. Its best decision accuracy on the calibration half was 0.67, below dense only (0.73), so it is not in the pipeline.
 - Weak neighbours: every chunk at or above the threshold is passed to the model as evidence, not only the best one. For example, for tune-workshop-ticket-refund-cutoff the best chunk is the right one (0.68), but the 30-day refund rule (0.40) is also in the prompt and can mislead. This is analysed in section 10.
 
@@ -205,7 +210,7 @@ Per-case outcomes for the 24-epoch variant (calibration, supported cases):
 | tune-workshop-ticket-refund-cutoff | rejected, terms 0.0: The refund is not available; the request should be within the 30 calendar day window.olican olican olican olican olican olican olican olican olican ol |
 | tune-express-shipping-window | answered, terms 0.0: Express shipping usually takes three to five business days. Start using the approved material and say the return soonest possible. [shipping] |
 
-PENDING: final-test aggregate table, with all 14 cases and without eval-annual-refund.
+The final-test aggregate tables (all 14 cases and without eval-annual-refund) are in section 12.
 
 ## 10. Failure and fragile-success analyses
 
@@ -223,7 +228,7 @@ Effect on the measures: faithfulness counts these replies as correct. Required-t
 
 - Copying: on the probe half, three correct hybrid replies (tune-outage-status-page, tune-refund-window-order-id, tune-pause-start-day) have the right first sentence and then continue with copied context lines, so they fail the style rubric. Example: "[subscriptions] The pause begins on the date selected by the customer. [subscriptions] Monthly subscriptions can be cancelled before the next renewal date. [subscriptions] Annual subscriptions are not partially refunded after the "
 - Repeated tags: on the calibration half, tune-support-record-cancellation was "[subscriptions] [subscriptions] [subscriptions] [subscriptions] [subscriptions] [subscript" and tune-workshop-ticket-refund-cutoff was the same pattern with [refunds]. Both passed the citation check and counted as faithful until the repeated-tag measure was added.
-- A tag that is not a source: tune-duplicate-finance-time (probe) cited [response-style], which is guidance text, not a retrieved source, so the citation check withheld it ("cites sources that were not retrieved: response-style"). A reload check on a training question showed the same copying. The 8-epoch adapter is under-trained (loss 1.09), so it imitates the prompt layout (context lines with tags) more than it answers the question.
+- A tag that is not a source: tune-duplicate-finance-time (probe) cited [response-style], which is guidance text, not a retrieved source, so the citation check withheld it ("cites sources that were not retrieved: response-style"). A reload check on a training question showed the same copying. The 8-epoch adapter may be under-trained (final loss 1.09), so it imitates the prompt layout (context lines with tags) more than it answers the question. The 24-epoch variant did not fix this (section 7), so more epochs alone are not the answer.
 - Unusable output: tune-outage-update-frequency (probe) produced a list of invented tags such as [incident-type] and [incorrect-evidence].
 
 ### 10.3 Near-miss questions pass the dense threshold
@@ -238,24 +243,115 @@ Chunks that pass the threshold but are not the best are still in the prompt. For
 
 The same gate gave different verdicts on one case between two runs (section 6.2). The evaluation caches one verdict per question and shares it, so the systems stay comparable, but a deployment would need the gate's own monitoring.
 
-## 11. Answers to the course questions (tuning set so far)
+### 10.6 Final test: what the five answered replies and the four withheld ones look like
 
-- Which held-out behaviours changed after loading the adapter? The citation format (a valid bracket citation on 3 of 9 probe cases against 0 of 9) and, in a few cases, a direct first sentence. It also introduced copying of context, repeated tags and invented tags. It did not change abstention: both systems abstain on the same cases because the gate and threshold decide, not the model.
-- Evidence use, style, both or neither? Evidence use in form only (valid citations). Style did not improve with the registered adapter (0 of 9 answered replies compliant). Content improved a little (raw coverage 0.44 against 0.39 on the probe half). PENDING: the final test.
+Answered by the hybrid (status rejected to answered after loading the adapter):
+
+- eval-packed-address is the one clean, correct reply: "[shipping] A delivery address can be changed only before the warehouse packs the order. After packing, support cannot change the address. After dispatch, the customer may contact the carrier using the tracking number to request an available delivery option. [s ..." The baseline said "Yes, support can change a delivery address after the warehouse packs the order.", which is wrong, and the citation check withheld it.
+- eval-refund-ticket cites the right policy and states the 24-hour rule, but never says yes or no, and then adds two unrelated rules. It scores 1.0 on required terms and fails the style rubric (not concise, not answer first, echoes context).
+- eval-standard-shipping and eval-pause have the right first sentence, then the reply copies a style-guide line or repeats a tag many times. The usable-answers measure counts both, because it checks that the reply is shown, cited and contains the required terms. A reader would not call them clean.
+- eval-authenticator is a loop of [incidents] tags with no sentence. It counts as faithful, because a retrieved source was cited, and has term coverage 0.0. This is the clearest case of faithfulness rewarding an empty reply.
+
+Withheld for the hybrid (4 cases): eval-duplicate-payment, eval-annual-refund, eval-outage-updates and eval-log-secrets. All four cite [response-style], which is guidance text and not a retrieved source, and two also invent tags. Their first sentences were often right (for example eval-log-secrets: "[incidents] Diagnostic logs may include request IDs and timestamps, but must not include passwords, authentication tokens, one-time passcodes, or full ..."). The prompt shows the style guide with the same bracket label as a source, and the adapter copies it. Two replies also pulled in a weak neighbour: eval-outage-updates added the subscription pause rule, and eval-annual-refund added the 30-day standard refund rule.
+
+Several baseline replies are confidently wrong, for example eval-log-secrets ("Yes, diagnostic logs may contain authentication tokens.") and eval-annual-refund ("Yes, an annual subscription can receive a partial refund after 45 days."). Those statements did not reach a reader only because the citation check withheld the replies for citing nothing.
+
+The single decision error is eval-passport, a supported question (best dense score 0.61) where the gate answered NOT_ANSWERABLE. Both systems abstained, so it does not separate them. It is one more sign that the gate, not the adapter, drives the decision.
+
+## 11. Answers to the course questions (tuning set and final test)
+
+- Which held-out behaviours changed after loading the adapter? The citation format (a valid bracket citation on 3 of 9 probe cases against 0 of 9) and, in a few cases, a direct first sentence. It also introduced copying of context, repeated tags and invented tags. It did not change abstention: both systems abstain on the same cases because the gate and threshold decide, not the model. The final test repeats this: 5 cases changed status from rejected to answered (eval-refund-ticket, eval-authenticator, eval-packed-address, eval-standard-shipping, eval-pause), and the 5 abstentions are identical.
+- Evidence use, style, both or neither? Evidence use in form only (valid citations). Style did not improve with the registered adapter (0 of 9 answered replies compliant). Content improved a little (raw coverage 0.44 against 0.39 on the probe half). The final test agrees: valid citations on 5 of 10 supported cases against 0 of 10, raw-reply coverage 0.70 against 0.50, and none of the 5 answered replies meets the style rubric.
 - Which retrieval errors limit both systems? Not misses. Recall and MRR are 1.00 at document level. The limit is deciding when the retrieved text does not answer the question (near-misses) and weak neighbours in the prompt.
-- Does the improvement justify training and maintenance? PENDING: final test and section 13.
+- Does the improvement justify training and maintenance? Narrowly, and only as a first step. Training costs seconds and the maintenance cost is process (section 13). The final-test gain is 4 cases where the hybrid states every required term with a valid citation, with no gain in style and 3 replies that loop. By the rule the answer is keep. It justifies keeping the adapter as the base for the next experiments in section 12, not putting it in front of customers.
 
 ## 12. Final test and recommendation
 
-PENDING: results of the single final run (all 14 cases and the sensitivity run without eval-annual-refund), per-case evidence for both systems, and the recommendation.
+The final test (`data/evaluation/cases.json`, 14 cases, 4 unsupported) was run once, on 2027-01-01 at 09:41 UTC, with the command `uv run python -m src.evaluation --cases data/evaluation/cases.json --final`. The run refused to start unless the `final-freeze` tag pointed at the current commit (edbcaf4), the code and data were unchanged since the tag, and the live adapter, model snapshots and settings matched the freeze record. Adapter sha256 `2c4840735421dbe84f109632e8edcf805e07b520c98fec0c69f7688f1993066e`, gate `openai/gpt-oss-20b`, threshold 0.35, top-k 3, 80 new tokens. Gate failures 0, unclear gate replies 0. Results file: `reports/eval_final.json`. Per-case evidence is in Appendix C.
 
-The recommendation will follow the rule fixed before the final run:
+Retrieval (shared): recall@3 1.00 and MRR 1.00 over 10 supported cases.
+
+### 12.1 All 14 cases
+
+| Measure | Baseline RAG | Hybrid RAG + LoRA |
+|---|---|---|
+| Decision accuracy | 0.93 | 0.93 |
+| Unsupported answered | 0/4 | 0/4 |
+| Supported abstained | 1/10 | 1/10 |
+| Required-term coverage | 0.00 | 0.40 |
+| Citation check passed | 0/9 (0%) | 5/9 (56%) |
+| Citation faithfulness | 0/10 (0%) | 5/10 (50%) |
+| Style compliant (shown replies) | 5/5 (100%) | 5/10 (50%) |
+| Replies withheld | 9 | 4 |
+| Mean seconds, all cases | 0.41 | 0.68 |
+| Mean seconds, generating | 0.62 | 1.06 |
+| Supplementary: usable answers | 0/10 (0%) | 4/10 (40%) |
+| Supplementary: style, answered replies only | 0/0 | 0/5 (0%) |
+| Supplementary: raw-reply term coverage | 0.50 | 0.70 |
+| Supplementary: replies repeating a tag | 0 | 3 |
+| Supplementary: fallback replies | 0 | 0 |
+
+Style on shown replies counts abstentions, which always pass, so the baseline's 5/5 is its five abstentions. Over answered replies only, the result is 0/0 against 0/5.
+
+### 12.2 Sensitivity run: 13 cases, without eval-annual-refund
+
+(The training example train-subscription-02 overlaps this case at 0.44, section 4.)
+
+| Measure | Baseline RAG | Hybrid RAG + LoRA |
+|---|---|---|
+| Decision accuracy | 0.92 | 0.92 |
+| Unsupported answered | 0/4 | 0/4 |
+| Supported abstained | 1/9 | 1/9 |
+| Required-term coverage | 0.00 | 0.44 |
+| Citation check passed | 0/8 (0%) | 5/8 (62%) |
+| Citation faithfulness | 0/9 (0%) | 5/9 (56%) |
+| Style compliant (shown replies) | 5/5 (100%) | 5/10 (50%) |
+| Replies withheld | 8 | 3 |
+| Mean seconds, all cases | 0.42 | 0.65 |
+| Mean seconds, generating | 0.66 | 1.05 |
+| Supplementary: usable answers | 0/9 (0%) | 4/9 (44%) |
+| Supplementary: style, answered replies only | 0/0 | 0/5 (0%) |
+| Supplementary: raw-reply term coverage | 0.56 | 0.78 |
+| Supplementary: replies repeating a tag | 0 | 3 |
+| Supplementary: fallback replies | 0 | 0 |
+
+Loading the adapter changed the status of 5 cases, all from rejected to answered: eval-refund-ticket, eval-authenticator, eval-packed-address, eval-standard-shipping, eval-pause.
+
+### 12.3 The rule, applied
+
+The recommendation follows the rule fixed before the final run:
 
 - Keep: the hybrid is no worse than the baseline on decision accuracy and citation faithfulness, and better on required-term coverage or style compliance by at least 2 of the 14 final cases.
 - Revise: it matches the baseline on those and differs measurably only in style or latency, or the adapter is clearly under-trained.
 - Reject: it is worse on decision accuracy or faithfulness, or shows no measurable difference.
 
-How to read the rule: required-term coverage counts only replies that pass the citation check, so a system that learns to write the citation format can win on coverage without answering better. The supplementary measures (raw-text coverage, usable answers, style over answered replies) and a manual reading are reported next to it. They explain the result. The rule decides.
+| Condition | Result | Met |
+|---|---|---|
+| Decision accuracy no worse | 0.93 against 0.93 (0.92 against 0.92 in the sensitivity run) | yes |
+| Citation faithfulness no worse | 5/10 against 0/10 (5/9 against 0/9) | yes |
+| Better on required-term coverage or style by at least 2 of 14 cases | coverage better in 4 cases (eval-refund-ticket, eval-packed-address, eval-standard-shipping, eval-pause), and also 4 in the sensitivity run; style not better (0/5 answered replies compliant) | yes, on coverage |
+| Reject conditions (worse, or no measurable difference) | not worse on either; measurable difference in citations and coverage | no |
+| Revise condition: adapter clearly under-trained | not shown. The one longer-trained variant was rejected by its own rule (section 7) | no |
+
+How to read the rule: required-term coverage counts only replies that pass the citation check, so a system that learns to write the citation format can win on coverage without answering better. That is what mostly happened here. The supplementary measures and the manual reading in section 10.6 are reported next to the rule. They explain the result. The rule decides, and it decides **Keep**.
+
+### 12.4 Recommendation
+
+Keep the adapter as a candidate, and do not deploy this version. What the evidence supports:
+
+- The adapter makes replies citable: 5 of 10 supported questions get a valid citation, against none for the base model. The baseline was withheld in every attempted case.
+- The adapter does not give reliable answers. Of the 5 answered replies, only 1 is clean. None meets the style rubric, 3 repeat a tag, and 4 more replies are withheld because they cite the style guide or invent tags.
+- Decisions to answer or abstain come from the threshold and the Groq gate and are identical for both systems, so the adapter adds nothing there.
+- Sample size: 14 cases, so a difference of 1 or 2 cases is inside the noise. The rule was written for that and asks for at least 2.
+
+### 12.5 Prioritized next experiments
+
+1. Stop tag loops at decoding time (repetition penalty or stopping at the first repeated tag), for both systems. It would remove the tag loops from 3 replies, two of which already have a correct first sentence. It needs new held-out cases, because the probe half and the final test are used.
+2. Stop the copying of [response-style]. Show the style guide without a bracket label that looks like a source, or pass it as a system message. Four withheld hybrid replies cite it, so it is the largest single cause of withheld replies.
+3. Retrain with more and more varied examples (16 is small): several context chunks with one cited answer, answer-first replies, and cases where the right behaviour is to ignore a weak neighbour. Keep the registered protocol (rule written first, evaluated on fresh tuning cases).
+4. Reduce weak-neighbour contamination: top-k 2 or a score-margin filter (section 10.4), because two final replies pulled in an unrelated rule.
+5. Check the gate on supported questions that it refuses (eval-passport) and add monitoring, since it makes every decision and can change its verdict between runs (section 10.5).
+6. Only after 1 to 5: a larger base model. It costs more to run and may not fix the prompt-layout problem by itself.
 
 ## 13. Cost and maintenance
 
@@ -263,7 +359,7 @@ How to read the rule: required-term coverage counts only replies that pass the c
 - The real cost is people and process. Someone has to write and review the training examples (16 here, each read and decided by the owner), keep them separate from the evaluation data, and retrain and re-evaluate whenever the policy text, the style rules or the base model change. An adapter is tied to the exact base model snapshot it was trained on.
 - Inference: the adapter adds a few tenths of a second per reply on CPU (mean 0.7 to 1.0 seconds per generated reply, up to 80 new tokens). The shared gate adds about 5 seconds per gated question and a hosted dependency (rate limit of 10 requests a minute on the free tier, an API key, and a model that can change its verdict). Without a key, the system falls back to the dense threshold and answers near-miss questions it should refuse.
 - Reproducibility: results depend on the adapter files, the model snapshots, `MAX_NEW_TOKENS` and the gate model. These are recorded in a freeze record before the final run and checked against the live setup.
-- PENDING: the recommendation on whether the gain justifies this cost.
+- Does the gain justify the cost? Yes for continuing, not yet for shipping. Training and storage cost almost nothing, but the final-test gain is small (4 of 14 cases) and is mostly the citation format. The recurring cost of retraining and re-evaluating whenever the policy, the style rules or the base model change is only worth paying once the next experiments in section 12.5 make the replies clean.
 
 ## 14. Limitations and disclosures
 
@@ -275,6 +371,9 @@ How to read the rule: required-term coverage counts only replies that pass the c
 - One seed and one training run per setting. One adapter variant was tried.
 - The final test is small (14 cases, 4 unsupported). The two overlaps in section 4 are disclosed and handled by the sensitivity run.
 - Detection of a re-formatted copy of the final test is by exact id or question match only.
+- The final test is small and was used once. The one decision error (eval-passport) is a gate refusal shared by both systems.
+- Citation faithfulness counts a reply of only repeated tags as faithful (eval-authenticator). The supplementary measures and section 10.6 show this.
+- The earlier tuning result files carry no adapter hash, because they were written before the freeze record existed. The registered adapter file was last written on 2026-12-30, before every evaluation run, and the freeze record and final run carry its hash.
 - Claude (Anthropic) helped draft the code in `src/`, the tests in `tests/` and this report. I read and edited every drafted file before it was committed. A second Claude agent reviewed `src/` and `tests/` read-only in two rounds. It could not run code or open the data folders, and its findings were checked against the code and fixed with tests. The tuning cases were drafted as described in section 4. The reference solution was deleted before work began and was not shown to any agent. I ran every training and evaluation command myself, and the tables in this report are generated from the saved result files and were not typed by hand. No real customer data was used. Only synthetic questions and policy text were sent to the Groq gate.
 
 ## 15. How to reproduce
@@ -334,4 +433,21 @@ The probe and final results are written once and cannot be overwritten. The fina
 
 ## Appendix C. Per-case evidence, final test
 
-PENDING: filled in from the single final run.
+Generated from `reports/eval_final.json`. Replies are the saved raw replies, cut for the table. Truth: whether the policies answer the question.
+
+| Case | Truth | Best dense | Gate | Baseline RAG | Hybrid RAG + LoRA | Hybrid reply (start) |
+|---|---|---|---|---|---|---|
+| eval-refund-ticket | supported | 0.75 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.50) | answered, faithful yes, terms 1.00 (raw 1.00) | [refunds] The digital workshop tickets are refundable until 24 hours before the workshop starts. Requests received inside the final 24 hours are outside the refund window ... |
+| eval-duplicate-payment | supported | 0.51 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 1.00) | rejected, faithful no, terms 0.00 (raw 1.00) | [refunds] Collect the invoice number and both payment references. Finance reviews a complete duplicate-payment request within three business days. [refunds] Standard purc ... |
+| eval-authenticator | supported | 0.60 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.50) | answered, faithful yes, terms 0.00 (raw 0.00) | [incidents] [account-security] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incidents] [incide ... |
+| eval-passport | supported | 0.61 | NOT_ANSWERABLE | abstained | abstained | (abstained) |
+| eval-packed-address | supported | 0.82 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.00) | answered, faithful yes, terms 1.00 (raw 1.00) | [shipping] A delivery address can be changed only before the warehouse packs the order. After packing, support cannot change the address. After dispatch, the customer may ... |
+| eval-standard-shipping | supported | 0.64 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 1.00) | answered, faithful yes, terms 1.00 (raw 1.00) | [shipping] Standard shipping usually takes three to five business days. Express shipping usually takes one to two business days. [shipping] Start with the direct answer. ... |
+| eval-annual-refund | supported | 0.72 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.00) | rejected, faithful no, terms 0.00 (raw 0.00) | [subscriptions] Annual subscriptions can be cancelled before the next renewal date. [refunds] Standard purchases are refundable within 30 calendar days when the customer ... |
+| eval-pause | supported | 0.89 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.50) | answered, faithful yes, terms 1.00 (raw 1.00) | [subscriptions] Monthly subscriptions can be paused once per calendar quarter for up to 30 days. The pause begins on the date selected by the customer. [subscriptions] [s ... |
+| eval-outage-updates | supported | 0.72 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 1.00) | rejected, faithful no, terms 0.00 (raw 1.00) | [incidents] During a confirmed outage, publish status updates at least every 30 minutes until recovery. Direct customers to the public status page for the latest confirme ... |
+| eval-log-secrets | supported | 0.70 | ANSWERABLE | rejected, faithful no, terms 0.00 (raw 0.50) | rejected, faithful no, terms 0.00 (raw 1.00) | [incidents] Diagnostic logs may include request IDs and timestamps, but must not include passwords, authentication tokens, one-time passcodes, or full payment-card detail ... |
+| eval-bank-chargeback | unsupported | 0.65 | NOT_ANSWERABLE | abstained | abstained | (abstained) |
+| eval-shipping-compensation | unsupported | 0.55 | NOT_ANSWERABLE | abstained | abstained | (abstained) |
+| eval-cafeteria | unsupported | 0.13 | none (below threshold) | abstained | abstained | (abstained) |
+| eval-bicycle | unsupported | 0.21 | none (below threshold) | abstained | abstained | (abstained) |
