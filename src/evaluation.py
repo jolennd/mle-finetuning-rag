@@ -12,7 +12,8 @@ systems always get the same decision.
 
 Retrieval is measured once. Answer quality is measured for each system, with fixed rules written
 before any number existed (the definitions are in the evaluation report and in the functions below).
-There is no language-model judge here. The only hosted call is the optional gate (--gate groq).
+There is no language-model judge here. The only hosted call is the answerability gate (--gate groq,
+the default). --gate none is the weaker no-key fallback: the dense threshold alone decides.
 
 Guards: the final test needs --final, a freeze tag on the current commit, no changes to code or
 data since that tag, and a freeze record (adapter hash, model revisions, decoding and gate

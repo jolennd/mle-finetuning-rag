@@ -7,9 +7,9 @@ question and the evidence together and decide whether the specific fact is there
 Two gates with the same interface, so they can be compared side by side:
 
   QAGate    a local extractive question-answering model that can say "no answer"
-            (no key, same result every time)
+            (no key, same result every time; compared on the tuning set and not adopted)
   LLMGate   a hosted model (Groq) that is asked to judge answerability
-            (needs GROQ_API_KEY; a labelled experiment, not part of the core system)
+            (needs GROQ_API_KEY and GROQ_MODEL; the gate the main system uses)
 
 Each gate has judge(question, evidence) -> GateDecision, and can be called directly
 (gate(question, evidence) -> bool), which is the hook that generation.answer() accepts.
